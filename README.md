@@ -133,7 +133,8 @@ persistent disk. Serverless hosts (Vercel, Netlify) will lose that data.
    - `SMTP_EMAIL`, `SMTP_PASSWORD` (Gmail app password), `NOTIFICATION_EMAIL` – without these,
      applications are saved but students never receive their login password.
    - `STRIPE_*` – optional; without them checkout shows "contact us".
-3. Custom domain: add it under **Settings → Custom Domains**, then set `NEXTAUTH_URL` to it.
+3. Custom domain: add it under **Settings → Custom Domains**, then add the
+   environment variable `NEXTAUTH_URL=https://<your-domain>`. Until then the Render address is used.
 
 `DEMO_CHECKOUT=true` gives any logged-in user courses without payment. Never set it in production.
 

@@ -5,10 +5,11 @@ import path from "path";
 import { checkRateLimit, stripDangerousKeys } from "@/lib/fileRateLimit";
 import { createUser, generatePassword, getUserByEmail } from "@/lib/users";
 import { createVerifyToken } from "@/lib/verifyTokens";
+import { dataPath, readData, writeData, withLock } from "@/lib/store";
 
-const DATA_FILE = path.join(process.cwd(), "data", "applications.json");
+const DATA_FILE = dataPath("applications.json");
 
-const PASSPORT_PHOTOS_DIR = path.join(process.cwd(), "data", "passport-photos");
+const PASSPORT_PHOTOS_DIR = dataPath("passport-photos");
 
 interface Application {
   id: string;
@@ -26,9 +27,11 @@ interface Application {
   submittedAt: string;
 }
 
+type ApplicationField = Exclude<keyof Application, "id" | "submittedAt" | "passportPhoto">;
+
 async function getApplications(): Promise<Application[]> {
   try {
-    const data = await fs.readFile(DATA_FILE, "utf-8");
+    const data = await readData(DATA_FILE);
     return stripDangerousKeys(JSON.parse(data)) as Application[];
   } catch {
     return [];
@@ -36,7 +39,7 @@ async function getApplications(): Promise<Application[]> {
 }
 
 async function saveApplications(applications: Application[]) {
-  await fs.writeFile(DATA_FILE, JSON.stringify(applications, null, 2));
+  await writeData(DATA_FILE, applications);
 }
 
 const experienceLabels: Record<string, string> = {
@@ -167,13 +170,13 @@ export async function POST(request: Request) {
     }
 
     const formData = await request.formData();
-    const body: Record<string, string> = {};
+    const body = {} as Record<ApplicationField, string>;
     for (const [key, value] of formData.entries()) {
-      if (typeof value === 'string') body[key] = value;
+      if (typeof value === 'string') body[key as ApplicationField] = value;
     }
     const passportPhotoFile = formData.get('passportPhoto') as File | null;
 
-    const requiredFields = ["firstName", "lastName", "email", "phone", "telegram", "passportNumber", "age", "experience", "course"];
+    const requiredFields: ApplicationField[] = ["firstName", "lastName", "email", "phone", "telegram", "passportNumber", "age", "experience", "course"];
     for (const field of requiredFields) {
       if (!body[field] || String(body[field]).trim() === "") {
         return NextResponse.json(
@@ -214,7 +217,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const fieldMaxLengths: Record<string, number> = {
+    const fieldMaxLengths: Record<ApplicationField, number> = {
       firstName: 100,
       lastName: 100,
       email: 254,
@@ -226,7 +229,7 @@ export async function POST(request: Request) {
       course: 50,
       message: 2000,
     };
-    for (const [field, maxLen] of Object.entries(fieldMaxLengths)) {
+    for (const [field, maxLen] of Object.entries(fieldMaxLengths) as [ApplicationField, number][]) {
       if (body[field] && String(body[field]).length > maxLen) {
         return NextResponse.json(
           { error: `Field "${field}" exceeds maximum length of ${maxLen} characters` },
@@ -255,43 +258,46 @@ export async function POST(request: Request) {
 
     const submittedAt = new Date().toISOString();
 
-    // Save to JSON file
-    const applications = await getApplications();
-    const maxId = applications.reduce(
-      (max: number, a: Application) => Math.max(max, parseInt(a.id) || 0),
-      0
-    );
+    const newApplication = await withLock(DATA_FILE, async () => {
+      // Save to JSON file
+      const applications = await getApplications();
+      const maxId = applications.reduce(
+        (max: number, a: Application) => Math.max(max, parseInt(a.id) || 0),
+        0
+      );
 
-    const appId = String(maxId + 1);
+      const appId = String(maxId + 1);
 
-    // Save passport photo
-    let passportPhotoFilename = "";
-    if (passportPhotoFile) {
-      await fs.mkdir(PASSPORT_PHOTOS_DIR, { recursive: true });
-      const ext = passportPhotoFile.type === 'image/png' ? '.png' : passportPhotoFile.type === 'image/webp' ? '.webp' : '.jpg';
-      passportPhotoFilename = `${appId}_${Date.now()}${ext}`;
-      const buffer = Buffer.from(await passportPhotoFile.arrayBuffer());
-      await fs.writeFile(path.join(PASSPORT_PHOTOS_DIR, passportPhotoFilename), buffer);
-    }
+      // Save passport photo
+      let passportPhotoFilename = "";
+      if (passportPhotoFile) {
+        await fs.mkdir(PASSPORT_PHOTOS_DIR, { recursive: true });
+        const ext = passportPhotoFile.type === 'image/png' ? '.png' : passportPhotoFile.type === 'image/webp' ? '.webp' : '.jpg';
+        passportPhotoFilename = `${appId}_${Date.now()}${ext}`;
+        const buffer = Buffer.from(await passportPhotoFile.arrayBuffer());
+        await fs.writeFile(path.join(PASSPORT_PHOTOS_DIR, passportPhotoFilename), buffer);
+      }
 
-    const newApplication: Application = {
-      id: appId,
-      firstName: body.firstName,
-      lastName: body.lastName,
-      email: body.email,
-      phone: body.phone,
-      telegram: body.telegram,
-      passportNumber: body.passportNumber,
-      passportPhoto: passportPhotoFilename || undefined,
-      age: body.age,
-      experience: body.experience,
-      course: body.course,
-      message: body.message || "",
-      submittedAt,
-    };
+      const application: Application = {
+        id: appId,
+        firstName: body.firstName,
+        lastName: body.lastName,
+        email: body.email,
+        phone: body.phone,
+        telegram: body.telegram,
+        passportNumber: body.passportNumber,
+        passportPhoto: passportPhotoFilename || undefined,
+        age: body.age,
+        experience: body.experience,
+        course: body.course,
+        message: body.message || "",
+        submittedAt,
+      };
 
-    applications.push(newApplication);
-    await saveApplications(applications);
+      applications.push(application);
+      await saveApplications(applications);
+      return application;
+    });
 
     // Create student account (if email not already registered)
     let studentPassword: string | null = null;

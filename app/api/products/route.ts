@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { stripDangerousKeys } from "@/lib/fileRateLimit";
-import fs from "fs/promises";
-import path from "path";
+import { dataPath, readData, writeData } from "@/lib/store";
 
 function validateProduct(data: unknown): { valid: boolean; error?: string } {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -37,11 +36,11 @@ function sanitizeProduct(data: Record<string, unknown>, existingId?: string) {
   };
 }
 
-const DATA_FILE = path.join(process.cwd(), "data", "products.json");
+const DATA_FILE = dataPath("products.json");
 
 async function getProducts() {
   try {
-    const data = await fs.readFile(DATA_FILE, "utf-8");
+    const data = await readData(DATA_FILE);
     return stripDangerousKeys(JSON.parse(data)) as any[];
   } catch (error) {
     return [];
@@ -49,7 +48,7 @@ async function getProducts() {
 }
 
 async function saveProducts(products: any[]) {
-  await fs.writeFile(DATA_FILE, JSON.stringify(products, null, 2));
+  await writeData(DATA_FILE, products);
 }
 
 // GET - Read all products

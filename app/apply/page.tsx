@@ -39,6 +39,7 @@ export default function Apply() {
       email: '',
       phone: '',
       telegram: '',
+      passportNumber: '',
       age: '',
       experience: '',
       course: '',
@@ -113,7 +114,7 @@ export default function Apply() {
   }
 
   return (
-    <div className="pt-20">
+    <div className="pt-48">
       {/* Hero Section */}
       <section className="relative h-[40vh] bg-gradient-to-r from-primary-blue to-primary-red flex items-center">
         <div className="absolute inset-0 bg-black/20"></div>

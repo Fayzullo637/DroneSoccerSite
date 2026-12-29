@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
+import { dataPath, readData, writeData, withLock } from "./store";
 
 /**
  * Strip prototype-polluting keys (__proto__, constructor, prototype)
@@ -16,7 +17,7 @@ export function stripDangerousKeys(obj: unknown): unknown {
   return safe;
 }
 
-const RATE_LIMIT_FILE = path.join(process.cwd(), 'data', 'rate-limits.json');
+const RATE_LIMIT_FILE = dataPath('rate-limits.json');
 const RATE_LIMIT_WINDOW = 5 * 60 * 1000; // 5 minutes in milliseconds
 const CLEANUP_INTERVAL = 60 * 60 * 1000; // 1 hour in milliseconds
 
@@ -40,7 +41,7 @@ interface RateLimitData {
  */
 async function readRateLimitData(): Promise<RateLimitData> {
   try {
-    const fileContent = await fs.readFile(RATE_LIMIT_FILE, 'utf-8');
+    const fileContent = await readData(RATE_LIMIT_FILE);
     const data = JSON.parse(fileContent);
     return {
       entries: Array.isArray(data.entries) ? data.entries : [],
@@ -66,7 +67,7 @@ async function writeRateLimitData(data: RateLimitData): Promise<void> {
     const dataDir = path.dirname(RATE_LIMIT_FILE);
     await fs.mkdir(dataDir, { recursive: true });
 
-    await fs.writeFile(RATE_LIMIT_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    await writeData(RATE_LIMIT_FILE, data);
   } catch (error) {
     // Log error but don't throw - fail-open strategy
     console.error('Failed to write rate limit data:', error);
@@ -94,43 +95,45 @@ function cleanupOldEntries(data: RateLimitData): RateLimitData {
 export async function checkLoginRateLimit(
   ip: string
 ): Promise<{ allowed: boolean; retryAfter?: number }> {
-  const key = `login:${ip}`;
-  try {
-    let data = await readRateLimitData();
-    const now = Date.now();
+  return withLock(RATE_LIMIT_FILE, async () => {
+    const key = `login:${ip}`;
+    try {
+      let data = await readRateLimitData();
+      const now = Date.now();
 
-    if (now - data.lastCleanup > CLEANUP_INTERVAL) {
-      data = cleanupOldEntries(data);
-    }
-
-    const existing = data.entries.find(e => e.ip === key);
-
-    if (existing) {
-      const windowStart = now - LOGIN_RATE_LIMIT_WINDOW;
-
-      if (existing.lastRequest <= windowStart) {
-        // Window expired — reset counter
-        existing.attempts = 1;
-        existing.lastRequest = now;
-      } else if (existing.attempts >= LOGIN_MAX_ATTEMPTS) {
-        // Still inside window and max attempts reached — block
-        const retryAfter = Math.ceil((existing.lastRequest + LOGIN_RATE_LIMIT_WINDOW - now) / 1000);
-        return { allowed: false, retryAfter };
-      } else {
-        // Still inside window but under limit — count attempt
-        existing.attempts += 1;
-        existing.lastRequest = now;
+      if (now - data.lastCleanup > CLEANUP_INTERVAL) {
+        data = cleanupOldEntries(data);
       }
-    } else {
-      data.entries.push({ ip: key, lastRequest: now, attempts: 1 });
-    }
 
-    await writeRateLimitData(data);
-    return { allowed: true };
-  } catch (error) {
-    console.error('Login rate limit check failed, denying request:', error);
-    return { allowed: false, retryAfter: 60 };
-  }
+      const existing = data.entries.find(e => e.ip === key);
+
+      if (existing) {
+        const windowStart = now - LOGIN_RATE_LIMIT_WINDOW;
+
+        if (existing.lastRequest <= windowStart) {
+          // Window expired — reset counter
+          existing.attempts = 1;
+          existing.lastRequest = now;
+        } else if (existing.attempts >= LOGIN_MAX_ATTEMPTS) {
+          // Still inside window and max attempts reached — block
+          const retryAfter = Math.ceil((existing.lastRequest + LOGIN_RATE_LIMIT_WINDOW - now) / 1000);
+          return { allowed: false, retryAfter };
+        } else {
+          // Still inside window but under limit — count attempt
+          existing.attempts += 1;
+          existing.lastRequest = now;
+        }
+      } else {
+        data.entries.push({ ip: key, lastRequest: now, attempts: 1 });
+      }
+
+      await writeRateLimitData(data);
+      return { allowed: true };
+    } catch (error) {
+      console.error('Login rate limit check failed, denying request:', error);
+      return { allowed: false, retryAfter: 60 };
+    }
+  });
 }
 
 /**
@@ -142,51 +145,53 @@ export async function checkLoginRateLimit(
 export async function checkRateLimit(
   ip: string
 ): Promise<{ allowed: boolean; retryAfter?: number }> {
-  try {
-    // Read current rate limit data
-    let data = await readRateLimitData();
+  return withLock(RATE_LIMIT_FILE, async () => {
+    try {
+      // Read current rate limit data
+      let data = await readRateLimitData();
 
-    const now = Date.now();
+      const now = Date.now();
 
-    // Perform cleanup if needed (every hour)
-    if (now - data.lastCleanup > CLEANUP_INTERVAL) {
-      data = cleanupOldEntries(data);
-    }
-
-    // Find existing entry for this IP
-    const existingEntry = data.entries.find(entry => entry.ip === ip);
-
-    if (existingEntry) {
-      const timeSinceLastRequest = now - existingEntry.lastRequest;
-
-      // If within rate limit window, deny request
-      if (timeSinceLastRequest < RATE_LIMIT_WINDOW) {
-        const retryAfter = Math.ceil((RATE_LIMIT_WINDOW - timeSinceLastRequest) / 1000);
-        return {
-          allowed: false,
-          retryAfter,
-        };
+      // Perform cleanup if needed (every hour)
+      if (now - data.lastCleanup > CLEANUP_INTERVAL) {
+        data = cleanupOldEntries(data);
       }
 
-      // Rate limit window has passed, update entry
-      existingEntry.lastRequest = now;
-      existingEntry.attempts += 1;
-    } else {
-      // New IP, create entry
-      data.entries.push({
-        ip,
-        lastRequest: now,
-        attempts: 1,
-      });
+      // Find existing entry for this IP
+      const existingEntry = data.entries.find(entry => entry.ip === ip);
+
+      if (existingEntry) {
+        const timeSinceLastRequest = now - existingEntry.lastRequest;
+
+        // If within rate limit window, deny request
+        if (timeSinceLastRequest < RATE_LIMIT_WINDOW) {
+          const retryAfter = Math.ceil((RATE_LIMIT_WINDOW - timeSinceLastRequest) / 1000);
+          return {
+            allowed: false,
+            retryAfter,
+          };
+        }
+
+        // Rate limit window has passed, update entry
+        existingEntry.lastRequest = now;
+        existingEntry.attempts += 1;
+      } else {
+        // New IP, create entry
+        data.entries.push({
+          ip,
+          lastRequest: now,
+          attempts: 1,
+        });
+      }
+
+      // Save updated data
+      await writeRateLimitData(data);
+
+      return { allowed: true };
+    } catch (error) {
+      // Fail-closed: if anything goes wrong, deny the request
+      console.error('Rate limit check failed, denying request:', error);
+      return { allowed: false, retryAfter: 60 };
     }
-
-    // Save updated data
-    await writeRateLimitData(data);
-
-    return { allowed: true };
-  } catch (error) {
-    // Fail-closed: if anything goes wrong, deny the request
-    console.error('Rate limit check failed, denying request:', error);
-    return { allowed: false, retryAfter: 60 };
-  }
+  });
 }

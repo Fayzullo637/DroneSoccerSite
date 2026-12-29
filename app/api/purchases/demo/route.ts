@@ -4,8 +4,20 @@ import { authOptions } from "../../auth/[...nextauth]/route";
 import { getCourseById } from "@/lib/courses";
 import { hasPurchasedCourse, recordPurchase } from "@/lib/purchases";
 
-// Demo checkout — grants course access without real payment (for testing only)
+// Demo checkout — grants course access WITHOUT payment. Off unless DEMO_CHECKOUT=true,
+// because on a public site it would let anyone take paid courses for free.
+const demoEnabled = () => process.env.DEMO_CHECKOUT === "true";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return NextResponse.json({ enabled: demoEnabled() });
+}
+
 export async function POST(request: Request) {
+  if (!demoEnabled()) {
+    return NextResponse.json({ error: "Online payment is not available yet" }, { status: 503 });
+  }
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

@@ -1,18 +1,31 @@
 services:
   - type: web
     name: dronesoccer
-    env: node
-    buildCommand: npm install && npm run build
+    runtime: node
+    # Free instances sleep after 15 idle minutes and cannot have a disk,
+    # so an always-on site with saved data needs at least "starter".
+    plan: starter
+    buildCommand: npm ci && npm run build
     startCommand: npm start
+    # Render restarts the site automatically when this stops answering 200,
+    # and a new version only goes live after it passes.
+    healthCheckPath: /api/health
+    disk:
+      name: dronesoccer-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
-      - key: NEXTAUTH_URL
+      - key: DATA_DIR
+        value: /var/data
+      - key: NEXTAUTH_URL # change to https://<your-domain> once the domain is connected
         value: https://dronesoccer.onrender.com
       - key: NEXTAUTH_SECRET
         generateValue: true
+      # "sync: false" = typed in the Render dashboard, never stored in this public repo
       - key: ADMIN_EMAIL
-        value: admin@dronesoccer.com
+        sync: false
       - key: ADMIN_PASSWORD
-        value: admin123
+        sync: false
       - key: SMTP_EMAIL
         sync: false
       - key: SMTP_PASSWORD

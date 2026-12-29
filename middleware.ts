@@ -5,11 +5,6 @@ import { getToken } from "next-auth/jwt";
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
-  // Never touch NextAuth or API routes
-  if (pathname.startsWith("/api")) {
-    return NextResponse.next();
-  }
-
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
   const isAdmin = token?.role === "admin";
   const isLoggedIn = !!token;
@@ -38,5 +33,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|manifest.json|hero|sponsors|videos).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|icons|manifest.json|hero|sponsors|videos).*)"],
 };

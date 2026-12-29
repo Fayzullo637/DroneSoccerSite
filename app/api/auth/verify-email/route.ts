@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server';
 import { consumeVerifyToken } from '@/lib/verifyTokens';
-import { getUsers } from '@/lib/users';
-import fs from 'fs/promises';
-import path from 'path';
-
-const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
+import { updateUser } from '@/lib/users';
 
 export async function GET(request: Request) {
   try {
@@ -15,12 +11,8 @@ export async function GET(request: Request) {
     const email = await consumeVerifyToken(token);
     if (!email) return NextResponse.redirect(new URL('/auth/login?verified=invalid', request.url));
 
-    const users = await getUsers();
-    const idx = users.findIndex(u => u.email.toLowerCase() === email);
-    if (idx === -1) return NextResponse.redirect(new URL('/auth/login?verified=invalid', request.url));
-
-    (users[idx] as any).emailVerified = true;
-    await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2));
+    const updated = await updateUser({ email }, { emailVerified: true });
+    if (!updated) return NextResponse.redirect(new URL('/auth/login?verified=invalid', request.url));
 
     return NextResponse.redirect(new URL('/auth/login?verified=true', request.url));
   } catch {

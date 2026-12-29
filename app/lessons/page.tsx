@@ -116,7 +116,7 @@ export default function Lessons() {
   const otherCourses = courses.filter((c) => !purchasedIds.includes(c.id));
 
   return (
-    <div className="pt-20">
+    <div className="pt-48">
       {/* Hero Section */}
       <section className="relative h-[50vh] bg-gradient-to-r from-primary-blue to-primary-red flex items-center">
         <div className="absolute inset-0 bg-black/20"></div>

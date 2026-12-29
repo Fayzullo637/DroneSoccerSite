@@ -1,7 +1,6 @@
-import fs from "fs/promises";
-import path from "path";
+import { dataPath, readData, writeData, withLock } from "./store";
 
-const FILE = path.join(process.cwd(), "data", "notifications.json");
+const FILE = dataPath("notifications.json");
 
 export interface Notification {
   id: string;
@@ -15,7 +14,7 @@ export interface Notification {
 
 async function getAll(): Promise<Notification[]> {
   try {
-    const data = await fs.readFile(FILE, "utf-8");
+    const data = await readData(FILE);
     return JSON.parse(data);
   } catch {
     return [];
@@ -23,20 +22,22 @@ async function getAll(): Promise<Notification[]> {
 }
 
 async function saveAll(notifications: Notification[]) {
-  await fs.writeFile(FILE, JSON.stringify(notifications, null, 2));
+  await writeData(FILE, notifications);
 }
 
 export async function createNotification(data: Omit<Notification, "id" | "read" | "createdAt">): Promise<Notification> {
-  const all = await getAll();
-  const notification: Notification = {
-    ...data,
-    id: `notif_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    read: false,
-    createdAt: new Date().toISOString(),
-  };
-  all.push(notification);
-  await saveAll(all);
-  return notification;
+  return withLock(FILE, async () => {
+    const all = await getAll();
+    const notification: Notification = {
+      ...data,
+      id: `notif_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    all.push(notification);
+    await saveAll(all);
+    return notification;
+  });
 }
 
 export async function getUserNotifications(userId: string): Promise<Notification[]> {
@@ -47,17 +48,21 @@ export async function getUserNotifications(userId: string): Promise<Notification
 }
 
 export async function markAllRead(userId: string): Promise<void> {
-  const all = await getAll();
-  const updated = all.map((n) =>
-    n.userId === userId ? { ...n, read: true } : n
-  );
-  await saveAll(updated);
+  return withLock(FILE, async () => {
+    const all = await getAll();
+    const updated = all.map((n) =>
+      n.userId === userId ? { ...n, read: true } : n
+    );
+    await saveAll(updated);
+  });
 }
 
 export async function markOneRead(id: string, userId: string): Promise<void> {
-  const all = await getAll();
-  const updated = all.map((n) =>
-    n.id === id && n.userId === userId ? { ...n, read: true } : n
-  );
-  await saveAll(updated);
+  return withLock(FILE, async () => {
+    const all = await getAll();
+    const updated = all.map((n) =>
+      n.id === id && n.userId === userId ? { ...n, read: true } : n
+    );
+    await saveAll(updated);
+  });
 }

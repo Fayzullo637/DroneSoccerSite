@@ -2,31 +2,16 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/route";
 import { getUsers, getUserById } from "@/lib/users";
-import { getUserPurchases, recordPurchase } from "@/lib/purchases";
+import { getUserPurchases, recordPurchase, removePurchase } from "@/lib/purchases";
 import { createNotification } from "@/lib/notifications";
 import nodemailer from "nodemailer";
-import fs from "fs/promises";
-import path from "path";
+import { dataPath, readData } from "@/lib/store";
 
-const PURCHASES_FILE = path.join(process.cwd(), "data", "purchases.json");
-const COURSES_FILE = path.join(process.cwd(), "data", "courses.json");
-
-async function getPurchases() {
-  try {
-    const data = await fs.readFile(PURCHASES_FILE, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
-}
-
-async function savePurchases(purchases: any[]) {
-  await fs.writeFile(PURCHASES_FILE, JSON.stringify(purchases, null, 2));
-}
+const COURSES_FILE = dataPath("courses.json");
 
 async function getCourseTitle(courseId: string): Promise<string> {
   try {
-    const data = await fs.readFile(COURSES_FILE, "utf-8");
+    const data = await readData(COURSES_FILE);
     const courses = JSON.parse(data);
     return courses.find((c: any) => c.id === courseId)?.title ?? `Course #${courseId}`;
   } catch {
@@ -162,11 +147,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "userId and courseId required" }, { status: 400 });
   }
 
-  const purchases = await getPurchases();
-  const filtered = purchases.filter(
-    (p: any) => !(p.userId === userId && p.courseId === courseId)
-  );
-  await savePurchases(filtered);
+  await removePurchase(userId, courseId);
 
   return NextResponse.json({ success: true });
 }

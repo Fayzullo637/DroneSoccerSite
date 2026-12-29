@@ -92,7 +92,7 @@ export default function LessonPage({ params }: { params: Promise<{ courseId: str
 
   return (
     <div className="min-h-screen bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 pt-56 pb-8">
         {/* Breadcrumb */}
         <div className="flex items-center justify-between text-sm text-white/50 mb-6">
           <div className="flex items-center gap-2">

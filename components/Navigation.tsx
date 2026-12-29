@@ -95,17 +95,17 @@ export default function Navigation() {
           <div className="flex justify-between items-center h-20">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center space-x-3 z-10">
+            <Link href="/" className="flex items-center space-x-3 z-10 flex-shrink-0">
               <div className="w-12 h-12 bg-gradient-to-br from-primary-blue to-primary-red rounded-lg flex items-center justify-center transform hover:scale-110 transition-transform duration-300">
                 <span className="text-white font-orbitron font-bold text-xl">DS</span>
               </div>
-              <span className="font-orbitron text-2xl font-bold text-gradient hidden sm:block">
+              <span className="font-orbitron text-2xl font-bold text-gradient hidden sm:block xl:text-xl whitespace-nowrap">
                 DRONE SOCCER
               </span>
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center space-x-8">
+            <div className={`hidden xl:flex items-center whitespace-nowrap ${session ? 'space-x-4' : 'space-x-6'}`}>
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -171,7 +171,7 @@ export default function Navigation() {
 
                     {/* Dropdown */}
                     {notifOpen && (
-                      <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
+                      <div className="absolute right-0 top-full mt-2 w-80 whitespace-normal bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                           <span className="font-semibold text-gray-900 text-sm">Notifications</span>
                           {notifications.length > 0 && (
@@ -208,7 +208,7 @@ export default function Navigation() {
                     )}
                   </div>
 
-                  <Link href="/dashboard" className="text-sm text-gray-600 hover:text-primary-blue transition-colors">
+                  <Link href="/dashboard" className="text-sm text-gray-600 hover:text-primary-blue transition-colors max-w-20 truncate">
                     {session.user?.name || session.user?.email}
                   </Link>
                   <button
@@ -228,7 +228,7 @@ export default function Navigation() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden text-gray-700 hover:text-primary-blue focus:outline-none z-10"
+              className="xl:hidden text-gray-700 hover:text-primary-blue focus:outline-none z-10"
               aria-label="Toggle mobile menu"
             >
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -243,7 +243,7 @@ export default function Navigation() {
         </div>
 
         {/* Mobile Navigation Menu */}
-        <div className={`lg:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        <div className={`xl:hidden transition-all duration-300 ${isMobileMenuOpen ? 'max-h-[calc(100vh-12rem)] overflow-y-auto opacity-100' : 'max-h-0 overflow-hidden invisible opacity-0'
           }`}>
           <div className="px-4 py-4 bg-white border-t border-gray-200 space-y-2">
             {navLinks.map((link) => (

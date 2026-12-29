@@ -1,8 +1,7 @@
-import fs from 'fs/promises';
-import path from 'path';
 import crypto from 'crypto';
+import { dataPath, readData, writeData, withLock } from "./store";
 
-const FILE = path.join(process.cwd(), 'data', 'verify-tokens.json');
+const FILE = dataPath('verify-tokens.json');
 
 interface VerifyToken {
   token: string;
@@ -12,29 +11,33 @@ interface VerifyToken {
 
 async function getTokens(): Promise<VerifyToken[]> {
   try {
-    return JSON.parse(await fs.readFile(FILE, 'utf-8'));
+    return JSON.parse(await readData(FILE));
   } catch {
     return [];
   }
 }
 
 async function saveTokens(tokens: VerifyToken[]) {
-  await fs.writeFile(FILE, JSON.stringify(tokens, null, 2));
+  await writeData(FILE, tokens);
 }
 
 export async function createVerifyToken(email: string): Promise<string> {
-  const tokens = await getTokens();
-  const filtered = tokens.filter(t => t.email.toLowerCase() !== email.toLowerCase());
-  const token = crypto.randomBytes(32).toString('hex');
-  filtered.push({ token, email: email.toLowerCase(), createdAt: new Date().toISOString() });
-  await saveTokens(filtered);
-  return token;
+  return withLock(FILE, async () => {
+    const tokens = await getTokens();
+    const filtered = tokens.filter(t => t.email.toLowerCase() !== email.toLowerCase());
+    const token = crypto.randomBytes(32).toString('hex');
+    filtered.push({ token, email: email.toLowerCase(), createdAt: new Date().toISOString() });
+    await saveTokens(filtered);
+    return token;
+  });
 }
 
 export async function consumeVerifyToken(token: string): Promise<string | null> {
-  const tokens = await getTokens();
-  const entry = tokens.find(t => t.token === token);
-  if (!entry) return null;
-  await saveTokens(tokens.filter(t => t.token !== token));
-  return entry.email;
+  return withLock(FILE, async () => {
+    const tokens = await getTokens();
+    const entry = tokens.find(t => t.token === token);
+    if (!entry) return null;
+    await saveTokens(tokens.filter(t => t.token !== token));
+    return entry.email;
+  });
 }

@@ -17,6 +17,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ courseId: s
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [demo, setDemo] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetch('/api/purchases/demo')
+      .then(r => r.json())
+      .then(d => setDemo(d.enabled === true))
+      .catch(() => setDemo(false));
+  }, []);
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push(`/auth/login?callbackUrl=/checkout/${courseId}`);
@@ -72,7 +80,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ courseId: s
     }
   };
 
-  if (status === 'loading' || !course) {
+  if (status === 'loading' || !course || demo === null) {
     return (
       <div className="min-h-screen flex items-center justify-center pt-20">
         <div className="w-10 h-10 border-4 border-primary-blue border-t-transparent rounded-full animate-spin" />
@@ -83,7 +91,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ courseId: s
   const priceFormatted = `$${(course.price / 100).toFixed(2)}`;
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-36 pb-16">
+    <div className="min-h-screen bg-gray-50 pt-56 pb-16">
       <div className="max-w-md mx-auto px-4">
 
         {/* Header */}
@@ -107,6 +115,22 @@ export default function CheckoutPage({ params }: { params: Promise<{ courseId: s
           </div>
         </div>
 
+        {!demo && (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center">
+            <h2 className="font-semibold text-gray-900 mb-2">Online payment is coming soon</h2>
+            <p className="text-gray-500 text-sm mb-5">
+              Contact us to pay for this course. We will open access to your account right after payment.
+            </p>
+            <a
+              href={`mailto:info@dronesoccer.com?subject=${encodeURIComponent(`Course: ${course.title}`)}`}
+              className="block w-full py-4 bg-gradient-to-r from-primary-blue to-blue-700 text-white font-bold rounded-xl hover:opacity-90 transition-all"
+            >
+              Contact us
+            </a>
+          </div>
+        )}
+
+        {demo && (<>
         {/* Demo notice */}
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex items-start gap-2">
           <svg className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -209,6 +233,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ courseId: s
             <Link href="/privacy" target="_blank" className="underline hover:text-gray-600">Privacy Policy</Link>
           </p>
         </div>
+        </>)}
 
         <div className="text-center mt-4">
           <Link href={`/lessons/${courseId}`} className="text-sm text-gray-400 hover:text-gray-600">

@@ -1,10 +1,9 @@
-import fs from "fs/promises";
-import path from "path";
 import { stripDangerousKeys } from "./fileRateLimit";
+import { dataPath, readData, writeData, withLock } from "./store";
 
-const COURSES_FILE = path.join(process.cwd(), "data", "courses.json");
-const LESSONS_FILE = path.join(process.cwd(), "data", "lessons.json");
-const INTRO_FILE = path.join(process.cwd(), "data", "intro-video.json");
+const COURSES_FILE = dataPath("courses.json");
+const LESSONS_FILE = dataPath("lessons.json");
+const INTRO_FILE = dataPath("intro-video.json");
 
 export interface Course {
   id: string;
@@ -37,7 +36,7 @@ export interface IntroVideo {
 
 export async function getCourses(): Promise<Course[]> {
   try {
-    const data = await fs.readFile(COURSES_FILE, "utf-8");
+    const data = await readData(COURSES_FILE);
     return stripDangerousKeys(JSON.parse(data)) as Course[];
   } catch {
     return [];
@@ -45,7 +44,7 @@ export async function getCourses(): Promise<Course[]> {
 }
 
 async function saveCourses(courses: Course[]) {
-  await fs.writeFile(COURSES_FILE, JSON.stringify(courses, null, 2));
+  await writeData(COURSES_FILE, courses);
 }
 
 export async function getCourseById(id: string): Promise<Course | null> {
@@ -54,36 +53,42 @@ export async function getCourseById(id: string): Promise<Course | null> {
 }
 
 export async function createCourse(data: Omit<Course, "id">): Promise<Course> {
-  const courses = await getCourses();
-  const maxId = courses.reduce((m, c) => Math.max(m, parseInt(c.id) || 0), 0);
-  const course: Course = { ...data, id: String(maxId + 1) };
-  courses.push(course);
-  await saveCourses(courses);
-  return course;
+  return withLock(COURSES_FILE, async () => {
+    const courses = await getCourses();
+    const maxId = courses.reduce((m, c) => Math.max(m, parseInt(c.id) || 0), 0);
+    const course: Course = { ...data, id: String(maxId + 1) };
+    courses.push(course);
+    await saveCourses(courses);
+    return course;
+  });
 }
 
 export async function updateCourse(id: string, data: Partial<Omit<Course, "id">>): Promise<Course | null> {
-  const courses = await getCourses();
-  const idx = courses.findIndex((c) => c.id === id);
-  if (idx === -1) return null;
-  courses[idx] = { ...courses[idx], ...data };
-  await saveCourses(courses);
-  return courses[idx];
+  return withLock(COURSES_FILE, async () => {
+    const courses = await getCourses();
+    const idx = courses.findIndex((c) => c.id === id);
+    if (idx === -1) return null;
+    courses[idx] = { ...courses[idx], ...data };
+    await saveCourses(courses);
+    return courses[idx];
+  });
 }
 
 export async function deleteCourse(id: string): Promise<boolean> {
-  const courses = await getCourses();
-  const filtered = courses.filter((c) => c.id !== id);
-  if (filtered.length === courses.length) return false;
-  await saveCourses(filtered);
-  return true;
+  return withLock(COURSES_FILE, async () => {
+    const courses = await getCourses();
+    const filtered = courses.filter((c) => c.id !== id);
+    if (filtered.length === courses.length) return false;
+    await saveCourses(filtered);
+    return true;
+  });
 }
 
 // ── Lessons ───────────────────────────────────────────────────────────────────
 
 export async function getLessons(): Promise<Lesson[]> {
   try {
-    const data = await fs.readFile(LESSONS_FILE, "utf-8");
+    const data = await readData(LESSONS_FILE);
     return stripDangerousKeys(JSON.parse(data)) as Lesson[];
   } catch {
     return [];
@@ -91,7 +96,7 @@ export async function getLessons(): Promise<Lesson[]> {
 }
 
 async function saveLessons(lessons: Lesson[]) {
-  await fs.writeFile(LESSONS_FILE, JSON.stringify(lessons, null, 2));
+  await writeData(LESSONS_FILE, lessons);
 }
 
 export async function getLessonsByCourse(courseId: string): Promise<Lesson[]> {
@@ -107,36 +112,42 @@ export async function getLessonById(id: string): Promise<Lesson | null> {
 }
 
 export async function createLesson(data: Omit<Lesson, "id">): Promise<Lesson> {
-  const lessons = await getLessons();
-  const maxId = lessons.reduce((m, l) => Math.max(m, parseInt(l.id) || 0), 0);
-  const lesson: Lesson = { ...data, id: String(maxId + 1) };
-  lessons.push(lesson);
-  await saveLessons(lessons);
-  return lesson;
+  return withLock(LESSONS_FILE, async () => {
+    const lessons = await getLessons();
+    const maxId = lessons.reduce((m, l) => Math.max(m, parseInt(l.id) || 0), 0);
+    const lesson: Lesson = { ...data, id: String(maxId + 1) };
+    lessons.push(lesson);
+    await saveLessons(lessons);
+    return lesson;
+  });
 }
 
 export async function updateLesson(id: string, data: Partial<Omit<Lesson, "id">>): Promise<Lesson | null> {
-  const lessons = await getLessons();
-  const idx = lessons.findIndex((l) => l.id === id);
-  if (idx === -1) return null;
-  lessons[idx] = { ...lessons[idx], ...data };
-  await saveLessons(lessons);
-  return lessons[idx];
+  return withLock(LESSONS_FILE, async () => {
+    const lessons = await getLessons();
+    const idx = lessons.findIndex((l) => l.id === id);
+    if (idx === -1) return null;
+    lessons[idx] = { ...lessons[idx], ...data };
+    await saveLessons(lessons);
+    return lessons[idx];
+  });
 }
 
 export async function deleteLesson(id: string): Promise<boolean> {
-  const lessons = await getLessons();
-  const filtered = lessons.filter((l) => l.id !== id);
-  if (filtered.length === lessons.length) return false;
-  await saveLessons(filtered);
-  return true;
+  return withLock(LESSONS_FILE, async () => {
+    const lessons = await getLessons();
+    const filtered = lessons.filter((l) => l.id !== id);
+    if (filtered.length === lessons.length) return false;
+    await saveLessons(filtered);
+    return true;
+  });
 }
 
 // ── Intro Video ───────────────────────────────────────────────────────────────
 
 export async function getIntroVideo(): Promise<IntroVideo> {
   try {
-    const data = await fs.readFile(INTRO_FILE, "utf-8");
+    const data = await readData(INTRO_FILE);
     return JSON.parse(data) as IntroVideo;
   } catch {
     return { videoFile: null, duration: 120 };
@@ -144,5 +155,5 @@ export async function getIntroVideo(): Promise<IntroVideo> {
 }
 
 export async function saveIntroVideo(data: IntroVideo) {
-  await fs.writeFile(INTRO_FILE, JSON.stringify(data, null, 2));
+  await writeData(INTRO_FILE, data);
 }

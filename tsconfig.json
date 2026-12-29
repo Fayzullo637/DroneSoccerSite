@@ -37,6 +37,7 @@
   ],
   "exclude": [
     "node_modules",
+    "backend",
     "app/[locale]/*.backup-before-orqa-exact.tsx",
     "app/[locale]/page-orqa-exact.tsx",
     "app/[locale]/page.old.tsx"

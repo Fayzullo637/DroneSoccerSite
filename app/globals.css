@@ -22,6 +22,11 @@
 }
 
 @layer base {
+  /* Fixed sponsor bar + menu = 192px: keep #anchor targets visible below them */
+  html {
+    scroll-padding-top: 11rem;
+  }
+
   body {
     @apply bg-gray-50 text-gray-900;
   }

@@ -60,11 +60,18 @@ export default function AdminCourses() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingIntro(true);
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-    const data = await res.json();
-    if (data.filename) setIntroFile(data.filename);
+    try {
+      const res = await fetch(`/api/admin/upload?name=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      const data = await res.json();
+      if (data.filename) setIntroFile(data.filename);
+      else alert(data.error || 'Upload failed');
+    } catch {
+      alert('Upload failed. Please check your connection and try again.');
+    }
     setUploadingIntro(false);
   };
 

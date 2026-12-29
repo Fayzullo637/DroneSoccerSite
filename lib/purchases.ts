@@ -1,8 +1,7 @@
-import fs from "fs/promises";
-import path from "path";
 import { stripDangerousKeys } from "./fileRateLimit";
+import { dataPath, readData, writeData, withLock } from "./store";
 
-const FILE = path.join(process.cwd(), "data", "purchases.json");
+const FILE = dataPath("purchases.json");
 
 export interface Purchase {
   id: string;
@@ -16,7 +15,7 @@ export interface Purchase {
 
 async function getPurchases(): Promise<Purchase[]> {
   try {
-    const data = await fs.readFile(FILE, "utf-8");
+    const data = await readData(FILE);
     return stripDangerousKeys(JSON.parse(data)) as Purchase[];
   } catch {
     return [];
@@ -24,7 +23,7 @@ async function getPurchases(): Promise<Purchase[]> {
 }
 
 async function savePurchases(purchases: Purchase[]) {
-  await fs.writeFile(FILE, JSON.stringify(purchases, null, 2));
+  await writeData(FILE, purchases);
 }
 
 export async function getUserPurchases(userId: string): Promise<Purchase[]> {
@@ -44,19 +43,28 @@ export async function recordPurchase(params: {
   amount: number;
   currency: string;
 }): Promise<Purchase> {
-  const purchases = await getPurchases();
+  return withLock(FILE, async () => {
+    const purchases = await getPurchases();
 
-  // Idempotency — don't double-record the same Stripe session
-  const existing = purchases.find((p) => p.stripeSessionId === params.stripeSessionId);
-  if (existing) return existing;
+    // Idempotency — don't double-record the same Stripe session
+    const existing = purchases.find((p) => p.stripeSessionId === params.stripeSessionId);
+    if (existing) return existing;
 
-  const maxId = purchases.reduce((m, p) => Math.max(m, parseInt(p.id) || 0), 0);
-  const purchase: Purchase = {
-    id: String(maxId + 1),
-    ...params,
-    paidAt: new Date().toISOString(),
-  };
-  purchases.push(purchase);
-  await savePurchases(purchases);
-  return purchase;
+    const maxId = purchases.reduce((m, p) => Math.max(m, parseInt(p.id) || 0), 0);
+    const purchase: Purchase = {
+      id: String(maxId + 1),
+      ...params,
+      paidAt: new Date().toISOString(),
+    };
+    purchases.push(purchase);
+    await savePurchases(purchases);
+    return purchase;
+  });
+}
+
+export async function removePurchase(userId: string, courseId: string): Promise<void> {
+  return withLock(FILE, async () => {
+    const purchases = await getPurchases();
+    await savePurchases(purchases.filter((p) => !(p.userId === userId && p.courseId === courseId)));
+  });
 }

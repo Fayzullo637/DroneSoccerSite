@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { verifyResetToken, deleteResetToken } from '@/lib/resetTokens';
-import { getUsers } from '@/lib/users';
-import fs from 'fs/promises';
-import path from 'path';
-
-const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
+import { updateUser } from '@/lib/users';
 
 export async function POST(request: Request) {
   try {
@@ -20,14 +16,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid or expired reset link' }, { status: 400 });
     }
 
-    const users = await getUsers();
-    const idx = users.findIndex(u => u.email.toLowerCase() === email);
-    if (idx === -1) {
+    const updated = await updateUser({ email }, { passwordHash: await bcrypt.hash(password, 12) });
+    if (!updated) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-
-    users[idx].passwordHash = await bcrypt.hash(password, 12);
-    await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2));
     await deleteResetToken(token);
 
     return NextResponse.json({ success: true });

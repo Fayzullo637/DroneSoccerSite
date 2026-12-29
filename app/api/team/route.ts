@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { stripDangerousKeys } from "@/lib/fileRateLimit";
-import fs from "fs/promises";
-import path from "path";
+import { dataPath, readData, writeData } from "@/lib/store";
 
 function validateMember(data: unknown): { valid: boolean; error?: string } {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -35,11 +34,11 @@ function sanitizeMember(data: Record<string, unknown>, existingId?: string) {
   };
 }
 
-const DATA_FILE = path.join(process.cwd(), "data", "team.json");
+const DATA_FILE = dataPath("team.json");
 
 async function getTeamMembers() {
   try {
-    const data = await fs.readFile(DATA_FILE, "utf-8");
+    const data = await readData(DATA_FILE);
     return stripDangerousKeys(JSON.parse(data)) as any[];
   } catch (error) {
     return [];
@@ -47,7 +46,7 @@ async function getTeamMembers() {
 }
 
 async function saveTeamMembers(members: any[]) {
-  await fs.writeFile(DATA_FILE, JSON.stringify(members, null, 2));
+  await writeData(DATA_FILE, members);
 }
 
 // GET - Read all team members

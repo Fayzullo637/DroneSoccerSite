@@ -121,20 +121,27 @@ To add actual images:
 
 ## Deployment
 
-### Vercel (Recommended)
+The site stores users, applications and purchases as files, so it needs a host with a
+persistent disk. Serverless hosts (Vercel, Netlify) will lose that data.
 
-1. Push your code to GitHub
-2. Import the project in Vercel
-3. Deploy with one click
+`render.yaml` describes everything for Render: an always-on instance, a 1 GB disk mounted at
+`/var/data`, and a health check at `/api/health`.
 
-### Other Platforms
+1. In Render choose **New → Blueprint** and select this repository.
+2. Fill in the values it asks for:
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` – admin login. Use a long, unique password.
+   - `SMTP_EMAIL`, `SMTP_PASSWORD` (Gmail app password), `NOTIFICATION_EMAIL` – without these,
+     applications are saved but students never receive their login password.
+   - `STRIPE_*` – optional; without them checkout shows "contact us".
+3. Custom domain: add it under **Settings → Custom Domains**, then set `NEXTAUTH_URL` to it.
 
-Build the project:
+`DEMO_CHECKOUT=true` gives any logged-in user courses without payment. Never set it in production.
+
+### Tests
+
 ```bash
-npm run build
+npm run build && npm test
 ```
-
-The output will be in the `.next` folder, ready for deployment.
 
 ## Future Enhancements
 

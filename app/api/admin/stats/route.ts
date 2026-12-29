@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/route";
 import { getUsers } from "@/lib/users";
-import fs from "fs/promises";
-import path from "path";
+import { dataPath, readData } from "@/lib/store";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -34,7 +33,7 @@ export async function GET() {
 
 async function readJSON(filename: string) {
   try {
-    const data = await fs.readFile(path.join(process.cwd(), "data", filename), "utf-8");
+    const data = await readData(dataPath(filename));
     return JSON.parse(data);
   } catch {
     return [];

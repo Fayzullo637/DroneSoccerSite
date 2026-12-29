@@ -5,8 +5,8 @@ import { hasPurchasedCourse } from "@/lib/purchases";
 import { getLessons, getIntroVideo } from "@/lib/courses";
 import { createReadStream, statSync } from "fs";
 import path from "path";
+import { VIDEOS_DIR } from "@/lib/store";
 
-const VIDEOS_DIR = path.join(process.cwd(), "private", "videos");
 
 export async function GET(
   request: Request,

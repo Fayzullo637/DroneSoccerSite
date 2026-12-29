@@ -333,7 +333,7 @@ test("Class 40, Class 20 and racing are shown with photos, not coloured boxes", 
 
 test("the partners' logos run at the top of the public pages", async () => {
   const names = ["Robototexnika va muhandislik assotsiatsiyasi", "Turin Polytechnic University in Tashkent",
-    "Yoshlar ishlari agentligi", "FIDA", "FAI"];
+    "Yoshlar ishlari agentligi"];
   for (const page of [...MAIN_PAGES, "/competitions/class-40"]) {
     const content = await html(page);
     const bar = content.match(/<section[^>]*data-partners[\s\S]*?<\/section>/)?.[0] ?? "";
@@ -382,9 +382,10 @@ test("the partners' logos fill wide screens, always move and never show a scroll
 
 test("each partner's logo opens that partner's own site in a new tab", async () => {
   const bar = (await html("/")).match(/<section[^>]*data-partners[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(bar, /FIDA|FAI/, "the owner took these two off the bar");
   const lists = bar.match(/<ul[\s\S]*?<\/ul>/g);
   const links = (list) => [...list.matchAll(/<a [^>]*>/g)].map(([a]) => a);
-  const hosts = ["uzrobotics.org", "turin.uz", "yoshlar.gov.uz", "dronesoccer.org", "www.fai.org"];
+  const hosts = ["uzrobotics.org", "turin.uz", "yoshlar.gov.uz"];
   for (const list of lists) {
     assert.deepEqual(links(list).map((a) => new URL(a.match(/href="([^"]+)"/)[1]).host), hosts);
     links(list).forEach((a) => assert.match(a, /target="_blank"/) || assert.match(a, /rel="[^"]*noopener/));

@@ -174,9 +174,9 @@
 /* The partners' logos move without a break and stop under the mouse, so a logo is easy to click. The owner wants them moving on every computer,
    so where motion is switched off they only go slower. */
 .partners { overflow: hidden; }
-.partners-track { display: flex; width: max-content; animation: partners 30s linear infinite; }
+.partners-track { display: flex; width: max-content; animation: partners 20s linear infinite; }
 .partners:hover .partners-track, .partners:has(:focus-visible) .partners-track { animation-play-state: paused; }
 @keyframes partners { to { transform: translateX(calc(-100% / var(--copies))); } }
 @media (prefers-reduced-motion: reduce) {
-  .partners-track { animation-duration: 40s; }
+  .partners-track { animation-duration: 27s; }
 }

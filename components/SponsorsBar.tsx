@@ -3,16 +3,14 @@
 import type { CSSProperties } from 'react';
 import { useT } from '@/components/I18n';
 
-// Official files, in their own colours: the FAI does not allow its logo to be recoloured or put on a dark background.
+// Official files, in their own colours.
 const partners = [
   { name: 'Robototexnika va muhandislik assotsiatsiyasi', logo: '/partners/robotics-association.webp', site: 'https://uzrobotics.org/', width: 307, height: 180, size: 'h-16' },
   { name: 'Turin Polytechnic University in Tashkent', logo: '/partners/turin-polytechnic.webp', site: 'https://turin.uz/', width: 636, height: 180, size: 'h-[3.25rem]' },
   { name: 'Yoshlar ishlari agentligi', logo: '/partners/youth-affairs-agency.webp', site: 'https://yoshlar.gov.uz/', width: 758, height: 180, size: 'h-[3.25rem]' },
-  { name: 'FIDA, Federation of International Dronesoccer Association', logo: '/partners/fida.webp', site: 'https://dronesoccer.org/', width: 852, height: 180, size: 'h-10' },
-  { name: 'FAI, World Air Sports Federation', logo: '/partners/fai.webp', site: 'https://www.fai.org/', width: 181, height: 274, size: 'h-16' },
 ];
 
-const COPIES = 6; // one set is about 1200px wide, so five of them cover even a 5K screen while the first one leaves
+const COPIES = 9; // one set is about 760px wide, so eight of them cover even a 5K screen while the first one leaves
 
 /** The logos of the team's partners, moving above the menu. Every list after the first is a copy that makes the loop seamless. */
 export default function SponsorsBar() {

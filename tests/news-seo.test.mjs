@@ -367,3 +367,15 @@ test("the site says how many people the team has taught", async () => {
     }
   }
 });
+
+test("the partners' logos fill wide screens, always move and never show a scrollbar", async () => {
+  const page = await html("/");
+  const bar = page.match(/<section[^>]*data-partners[\s\S]*?<\/section>/)[0];
+  assert.ok(bar.match(/<ul/g).length >= 5, "enough copies for a wide screen");
+  assert.ok(!bar.includes("100vw"), "logos keep an even distance instead of spreading over the screen");
+  let css = "";
+  for (const [href] of page.matchAll(/\/_next\/static\/[^"]+\.css/g)) css += await (await fetch(URL_ + href)).text();
+  assert.match(css, /\.partners-track[^{]*\{[^}]*animation:/);
+  assert.doesNotMatch(css, /\.partners\s*\{[^}]*overflow(-x)?:\s*auto/);
+  assert.doesNotMatch(css, /\.partners-track\s*\{[^}]*animation:\s*none/);
+});

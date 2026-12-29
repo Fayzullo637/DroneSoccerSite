@@ -171,13 +171,12 @@
   h1, h2, h3 { overflow-wrap: break-word; }
 }
 
-/* The partners' logos move without a break; they stop under the mouse and for people who switched motion off */
+/* The partners' logos move without a break and stop under the mouse. The owner wants them moving on every computer,
+   so where motion is switched off they only go slower. */
 .partners { overflow: hidden; }
-.partners-track { display: flex; width: max-content; animation: partners 40s linear infinite; }
+.partners-track { display: flex; width: max-content; animation: partners 30s linear infinite; }
 .partners:hover .partners-track { animation-play-state: paused; }
-@keyframes partners { to { transform: translateX(-50%); } }
+@keyframes partners { to { transform: translateX(calc(-100% / var(--copies))); } }
 @media (prefers-reduced-motion: reduce) {
-  .partners { overflow-x: auto; }
-  .partners-track { animation: none; }
-  .partners-track > [aria-hidden] { display: none; }
+  .partners-track { animation-duration: 40s; }
 }

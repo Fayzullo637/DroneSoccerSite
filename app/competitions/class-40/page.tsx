@@ -1,16 +1,18 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 
-export default function Class40Page() {
+export default async function Class40Page() {
+  const t = await getT();
   return (
-    <div className="pt-48 min-h-screen bg-gray-50">
+    <div className="pt-20 min-h-screen bg-gray-50">
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-primary-blue to-blue-700 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="font-orbitron text-4xl md:text-6xl font-bold mb-6">
-            Dronesoccer 40 Class
+            {t("Dronesoccer 40 Class")}
           </h1>
           <p className="text-xl md:text-2xl text-white/90 max-w-3xl">
-            The premier professional category for competitive drone soccer featuring 40cm spherical drones
+            {t("The main class of drone soccer, played with 40 cm drones")}
           </p>
         </div>
       </section>
@@ -21,37 +23,36 @@ export default function Class40Page() {
 
           {/* Overview */}
           <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 mb-8">
-            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">Competition Overview</h2>
+            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">{t("Competition Overview")}</h2>
             <p className="text-lg text-gray-700 leading-relaxed mb-4">
-              Dronesoccer 40 Class represents the highest level of competitive drone soccer, featuring spherical protective cages measuring 40 centimeters in diameter. This category emphasizes strategic gameplay, advanced piloting skills, and team coordination in a dynamic aerial sporting environment.
+              {t("In Class 40 every drone flies inside a protective sphere 40 centimetres in diameter. Five pilots play on each side, and only one of them, the Striker, can score: the Striker's drone must pass completely through the opponent's ring.")}
             </p>
             <p className="text-lg text-gray-700 leading-relaxed">
-              Recognized by the International Drone Soccer Association (IDSA), Class 40 competitions attract elite teams from around the world, showcasing the pinnacle of FPV drone piloting expertise combined with tactical sports strategy.
+              {t("International matches follow one of two rule books: FAI class F9A-A or FIDA Class 40. Their numbers differ, so check which rules your competition uses.")}
             </p>
           </div>
 
           {/* Technical Specifications */}
           <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 mb-8">
-            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">Technical Specifications</h2>
+            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">{t("Technical Specifications")}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="border-l-4 border-primary-blue pl-6">
-                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">Drone Requirements</h3>
+                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">{t("Drone Requirements")}</h3>
                 <ul className="space-y-2 text-gray-700">
-                  <li><span className="font-semibold">Cage Diameter:</span> 40 cm (±2 cm tolerance)</li>
-                  <li><span className="font-semibold">Maximum Weight:</span> 1,200 grams including battery</li>
-                  <li><span className="font-semibold">Propeller Configuration:</span> Quadcopter (4 motors)</li>
-                  <li><span className="font-semibold">Battery:</span> LiPo 4S (14.8V) maximum</li>
-                  <li><span className="font-semibold">FPV System:</span> 5.8 GHz video transmission</li>
+                  <li><span className="font-semibold">{t("Sphere diameter, FAI:")}</span>{" "}{t("40 cm (+2 cm)")}</li>
+                  <li><span className="font-semibold">{t("Sphere diameter, FIDA:")}</span>{" "}{t("40 cm (±2 cm)")}</li>
+                  <li><span className="font-semibold">{t("Maximum weight, FAI:")}</span>{" "}{t("1.2 kg")}</li>
+                  <li><span className="font-semibold">{t("Maximum weight, FIDA:")}</span>{" "}{t("1.1 kg")}</li>
+                  <li><span className="font-semibold">{t("Battery, FAI:")}</span>{" "}{t("up to 6S")}</li>
+                  <li><span className="font-semibold">{t("FPV goggles:")}</span>{" "}{t("not required")}</li>
                 </ul>
               </div>
               <div className="border-l-4 border-primary-red pl-6">
-                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">Arena Specifications</h3>
+                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">{t("Arena Specifications")}</h3>
                 <ul className="space-y-2 text-gray-700">
-                  <li><span className="font-semibold">Field Dimensions:</span> 16m × 8m × 3m (L × W × H)</li>
-                  <li><span className="font-semibold">Goal Size:</span> 1.5m diameter circular goal</li>
-                  <li><span className="font-semibold">Net Material:</span> Reinforced polyester mesh</li>
-                  <li><span className="font-semibold">Surface:</span> Artificial turf with safety padding</li>
-                  <li><span className="font-semibold">Safety Zone:</span> 2m perimeter around playing field</li>
+                  <li><span className="font-semibold">{t("Field, FAI:")}</span>{" "}{t("14 x 7 x 5 m (recommended)")}</li>
+                  <li><span className="font-semibold">{t("Field, FIDA:")}</span> 10–20 x 5–10 x 4–5 m</li>
+                  <li><span className="font-semibold">{t("Ring, FAI and FIDA:")}</span>{" "}{t("60 cm inside, 100 cm outside")}</li>
                 </ul>
               </div>
             </div>
@@ -59,25 +60,24 @@ export default function Class40Page() {
 
           {/* Competition Format */}
           <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 mb-8">
-            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">Competition Format</h2>
+            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">{t("Competition Format")}</h2>
             <div className="space-y-6">
               <div>
-                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">Match Structure</h3>
+                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">{t("Match Structure")}</h3>
                 <ul className="space-y-2 text-gray-700 list-disc list-inside">
-                  <li>Team Composition: 5 players (3 strikers + 2 defenders)</li>
-                  <li>Match Duration: Three 3-minute periods with 1-minute breaks</li>
-                  <li>Overtime: 2-minute golden goal period if tied</li>
-                  <li>Scoring: Goals scored by passing drone through opponent's goal ring</li>
-                  <li>Substitutions: Unlimited during break periods</li>
+                  <li>{t("5 players on the field, only 1 Striker scores")}</li>
+                  <li>{t("FIDA roles: Striker, Guide, Libero, Sweeper, Keeper")}</li>
+                  <li>{t("The match is 3 sets of 3 minutes under both rule books")}</li>
+                  <li>{t("Break between sets: 2–3 minutes (FAI), at least 5 minutes (FIDA)")}</li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">Tournament Structure</h3>
+                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">{t("After a Goal and in a Draw")}</h3>
                 <ul className="space-y-2 text-gray-700 list-disc list-inside">
-                  <li>Preliminary Round: Round-robin group stage</li>
-                  <li>Knockout Stage: Single-elimination bracket (Quarter-finals onwards)</li>
-                  <li>Championship Format: Best-of-three finals series</li>
-                  <li>Minimum Teams: 8 registered teams required</li>
+                  <li>{t("FAI: after a goal all drones of the scoring team return to their own half")}</li>
+                  <li>{t("FIDA: after a goal the scoring team's drones return from the opponent's half")}</li>
+                  <li>{t("FAI: the organiser announces in advance how a draw is settled")}</li>
+                  <li>{t("FIDA: a draw is settled by one extra set, then penalties")}</li>
                 </ul>
               </div>
             </div>
@@ -85,87 +85,62 @@ export default function Class40Page() {
 
           {/* Rules and Regulations */}
           <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 mb-8">
-            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">Rules and Regulations</h2>
+            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">{t("Rules and Regulations")}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">Permitted Actions</h3>
+                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">{t("Permitted Actions")}</h3>
                 <ul className="space-y-2 text-gray-700 list-disc list-inside">
-                  <li>Physical contact between drones (ramming, blocking)</li>
-                  <li>Strategic positioning and zone defense</li>
-                  <li>Coordinated team offensive strategies</li>
-                  <li>Quick directional changes and aerial maneuvers</li>
+                  <li>{t("Physical contact between drones (ramming, blocking)")}</li>
+                  <li>{t("Strategic positioning and zone defense")}</li>
+                  <li>{t("Coordinated team offensive strategies")}</li>
+                  <li>{t("Quick directional changes and aerial maneuvers")}</li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">Prohibited Actions</h3>
+                <h3 className="font-orbitron text-xl font-bold text-gray-800 mb-3">{t("Prohibited Actions")}</h3>
                 <ul className="space-y-2 text-gray-700 list-disc list-inside">
-                  <li>Intentional collision with goal structure</li>
-                  <li>Flying outside designated play area (out of bounds)</li>
-                  <li>Unsportsmanlike conduct or dangerous flying</li>
-                  <li>Use of unauthorized equipment or modifications</li>
+                  <li>{t("Intentional collision with goal structure")}</li>
+                  <li>{t("Flying outside designated play area (out of bounds)")}</li>
+                  <li>{t("Unsportsmanlike conduct or dangerous flying")}</li>
+                  <li>{t("Use of unauthorized equipment or modifications")}</li>
                 </ul>
               </div>
             </div>
           </div>
 
-          {/* Championship Information */}
+            {/* Championship Information */}
           <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl shadow-lg p-8 md:p-12 mb-8">
-            <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">Championship Opportunities</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-white p-6 rounded-xl shadow">
-                <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mb-4">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                  </svg>
+              <h2 className="font-orbitron text-3xl font-bold text-gray-900 mb-6">{t("World Competitions")}</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white p-6 rounded-xl shadow">
+                  <h3 className="font-orbitron text-lg font-bold text-gray-800 mb-2">{t("FAI World Drone Soccer Championship")}</h3>
+                  <p className="text-gray-600 text-sm">{t("At most two teams from each country in each class. Our result: group stage in Class 40, Shanghai 2025. The next one is in July 2027 in New York State, USA.")}</p>
                 </div>
-                <h3 className="font-orbitron text-lg font-bold text-gray-800 mb-2">Regional Championships</h3>
-                <p className="text-gray-600 text-sm">
-                  Quarterly competitions held across continental regions with qualification for international events
-                </p>
-              </div>
-              <div className="bg-white p-6 rounded-xl shadow">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center mb-4">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                  </svg>
+                <div className="bg-white p-6 rounded-xl shadow">
+                  <h3 className="font-orbitron text-lg font-bold text-gray-800 mb-2">FIDA World Cup</h3>
+                  <p className="text-gray-600 text-sm">{t("Our result: TOP-8 in Class 40, Jeonju 2025, quarter-final among 14 national teams.")}</p>
                 </div>
-                <h3 className="font-orbitron text-lg font-bold text-gray-800 mb-2">National Championships</h3>
-                <p className="text-gray-600 text-sm">
-                  Annual national tournaments determining country representatives for world championships
-                </p>
-              </div>
-              <div className="bg-white p-6 rounded-xl shadow">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary-red to-red-700 rounded-full flex items-center justify-center mb-4">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
-                  </svg>
-                </div>
-                <h3 className="font-orbitron text-lg font-bold text-gray-800 mb-2">World Championship</h3>
-                <p className="text-gray-600 text-sm">
-                  Premier global event featuring top 32 teams competing for the international title and prize pool
-                </p>
               </div>
             </div>
-          </div>
 
           {/* CTA Section */}
           <div className="bg-gradient-to-r from-primary-blue to-primary-red rounded-2xl shadow-lg p-8 md:p-12 text-center text-white">
-            <h2 className="font-orbitron text-3xl font-bold mb-4">Ready to Compete?</h2>
+            <h2 className="font-orbitron text-3xl font-bold mb-4">{t("Ready to Compete?")}</h2>
             <p className="text-xl mb-8 text-white/90">
-              Join our elite drone soccer program and compete at the highest level
+              {t("Join our elite drone soccer program and compete at the highest level")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/apply"
                 className="px-8 py-4 bg-white text-primary-blue font-bold rounded-lg hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl inline-block"
               >
-                Apply to Team
+                {t("Apply to Team")}
               </Link>
               <Link
                 href="/lessons"
                 className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white font-bold rounded-lg hover:bg-white/20 transition-all duration-300 border-2 border-white inline-block"
               >
-                Training Programs
+                {t("Training Programs")}
               </Link>
             </div>
           </div>

@@ -5,14 +5,16 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import IntroVideoOverlay from '@/components/IntroVideoOverlay';
+import { useT } from '@/components/I18n';
 
-interface Course { id: string; title: string; description: string; price: number; currency: string; duration: string; level: string; }
+interface Course { id: string; title: string; description: string; price: number; currency: string; duration: string; level: string; onSale?: boolean; }
 interface Lesson { id: string; title: string; description: string; order: number; durationSeconds: number; videoFile: string | null; }
 interface ProgressEntry { lessonId: string; completed: boolean; watchedSeconds: number; }
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export default function CoursePage({ params }: { params: Promise<{ courseId: string }> }) {
+  const t = useT();
   const { courseId } = use(params);
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -102,12 +104,12 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
         return;
       }
       if (res.status === 403) {
-        setBuyError('Purchase is only available for student accounts. Please apply first.');
+        setBuyError(t("Purchase is only available for student accounts. Please apply first."));
       } else {
-        setBuyError(data.error || 'Something went wrong. Please try again or contact us.');
+        setBuyError(t(data.error || "Something went wrong. Please try again or contact us."));
       }
     } catch {
-      setBuyError('Connection error. Please check your internet and try again.');
+      setBuyError(t("Connection error. Please check your internet and try again."));
     }
     setBuyLoading(false);
   };
@@ -152,21 +154,21 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
         />
       )}
 
-      <div className="min-h-screen bg-gray-50 pt-48">
+      <div className="min-h-screen bg-gray-50 pt-20">
         {/* Hero */}
         <section className="bg-gradient-to-r from-primary-blue to-blue-800 py-16 px-4">
           <div className="max-w-4xl mx-auto">
             <Link href="/lessons" className="text-white/70 hover:text-white text-sm mb-4 inline-block">
-              ← Back to courses
+              {"← "}{t("Back to courses")}
             </Link>
-            <h1 className="font-orbitron text-4xl md:text-5xl font-bold text-white mb-4">{course.title}</h1>
-            <p className="text-white/80 text-lg max-w-2xl mb-5">{course.description}</p>
+            <h1 className="font-orbitron text-4xl md:text-5xl font-bold text-white mb-4">{t(course.title)}</h1>
+            <p className="text-white/80 text-lg max-w-2xl mb-5">{t(course.description)}</p>
             <div className="flex flex-wrap gap-3">
-              <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{course.level}</span>
-              <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{course.duration}</span>
-              <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{lessons.length} lessons</span>
+              <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{t(course.level)}</span>
+              <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{t(course.duration)}</span>
+              <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{t("{count} lessons", { count: lessons.length })}</span>
               {totalDuration > 0 && (
-                <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{fmt(totalDuration)} total</span>
+                <span className="px-3 py-1 bg-white/20 rounded-full text-white text-sm">{t("{time} total", { time: fmt(totalDuration) })}</span>
               )}
             </div>
           </div>
@@ -176,7 +178,7 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
           {/* Success banner */}
           {searchParams.get('success') === 'true' && (
             <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl text-green-800 font-semibold">
-              Payment successful! Your course is now unlocked.
+              {t("Payment successful! Your course is now unlocked.")}
             </div>
           )}
 
@@ -186,15 +188,15 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
               <div className="flex items-center gap-3">
                 <span className="text-3xl">🎓</span>
                 <div>
-                  <p className="font-bold text-gray-900">Course Completed!</p>
-                  <p className="text-sm text-gray-600">Download your certificate of completion.</p>
+                  <p className="font-bold text-gray-900">{t("Course Completed!")}</p>
+                  <p className="text-sm text-gray-600">{t("Download your certificate of completion.")}</p>
                 </div>
               </div>
               <a
                 href={`/api/certificate/${courseId}`}
                 className="px-5 py-2.5 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold rounded-lg hover:opacity-90 transition-all flex-shrink-0 text-sm"
               >
-                Download Certificate
+                {t("Download Certificate")}
               </a>
             </div>
           )}
@@ -204,8 +206,8 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
             <div className="mb-6 p-4 bg-white rounded-xl shadow-sm flex items-center gap-4">
               <div className="flex-1">
                 <div className="flex justify-between text-sm text-gray-600 mb-1">
-                  <span>Your progress</span>
-                  <span>{completedCount}/{lessons.length} lessons</span>
+                  <span>{t("Your progress")}</span>
+                  <span>{t("{done}/{all} lessons", { done: completedCount, all: lessons.length })}</span>
                 </div>
                 <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                   <div
@@ -233,17 +235,17 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
                   )}
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs text-gray-400 mb-0.5">Introduction</p>
-                  <h3 className="font-semibold text-gray-900">Course Introduction Video</h3>
+                  <p className="text-xs text-gray-400 mb-0.5">{t("Introduction")}</p>
+                  <h3 className="font-semibold text-gray-900">{t("Course Introduction Video")}</h3>
                   <p className="text-sm text-gray-500 mt-0.5">
-                    {introCompleted ? 'Completed' : 'Watch this before starting the course.'}
+                    {introCompleted ? t("Completed") : t("Watch this before starting the course.")}
                   </p>
                 </div>
                 <button
                   onClick={() => setShowIntro(true)}
                   className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${introCompleted ? 'bg-gray-100 text-gray-600 hover:bg-gray-200' : 'bg-primary-blue text-white hover:bg-blue-700'}`}
                 >
-                  {introCompleted ? 'Rewatch' : 'Watch'}
+                  {introCompleted ? t("Rewatch") : t("Watch")}
                 </button>
               </div>
             </div>
@@ -251,12 +253,12 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
 
           {/* Lesson list */}
           <h2 className="font-orbitron text-2xl font-bold text-gray-900 mb-4">
-            Lessons <span className="text-gray-400 font-normal text-lg">({lessons.length})</span>
+            {t("Lessons")}{" "}<span className="text-gray-400 font-normal text-lg">({lessons.length})</span>
           </h2>
 
           {lessons.length === 0 ? (
             <div className="bg-white rounded-xl p-10 text-center text-gray-500">
-              No lessons available yet. Check back soon.
+              {t("No lessons available yet. Check back soon.")}
             </div>
           ) : (
             <div className="space-y-3 mb-10">
@@ -287,13 +289,13 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-gray-400 mb-0.5">Lesson {lesson.order}</p>
-                        <h3 className="font-semibold text-gray-900 truncate">{lesson.title}</h3>
+                        <p className="text-xs text-gray-400 mb-0.5">{t("Lesson {number}", { number: lesson.order })}</p>
+                        <h3 className="font-semibold text-gray-900 truncate">{t(lesson.title)}</h3>
                         {lesson.description && (
-                          <p className="text-sm text-gray-500 mt-0.5 line-clamp-1">{lesson.description}</p>
+                          <p className="text-sm text-gray-500 mt-0.5 line-clamp-1">{t(lesson.description)}</p>
                         )}
                         {prog && !isCompleted && prog.watchedSeconds > 0 && (
-                          <p className="text-xs text-blue-500 mt-1">Watched {fmt(prog.watchedSeconds)}</p>
+                          <p className="text-xs text-blue-500 mt-1">{t("Watched {time}", { time: fmt(prog.watchedSeconds) })}</p>
                         )}
                       </div>
 
@@ -307,11 +309,11 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
                               href={`/lessons/${courseId}/${lesson.id}`}
                               className="px-4 py-2 bg-primary-blue text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors"
                             >
-                              {isCompleted ? 'Rewatch' : prog?.watchedSeconds ? 'Continue' : 'Watch'}
+                              {isCompleted ? t("Rewatch") : prog?.watchedSeconds ? t("Continue") : t("Watch")}
                             </Link>
                           ) : (
                             <span className="px-4 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg">
-                              {lesson.videoFile ? 'Locked' : 'Coming soon'}
+                              {lesson.videoFile ? t("Locked") : t("Coming soon")}
                             </span>
                           )
                         ) : (
@@ -333,16 +335,16 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
               <div className="grid md:grid-cols-2">
                 {/* Left: what's included */}
                 <div className="p-8 border-b md:border-b-0 md:border-r border-gray-100">
-                  <h3 className="font-orbitron text-xl font-bold text-gray-900 mb-5">What's included</h3>
+                  <h3 className="font-orbitron text-xl font-bold text-gray-900 mb-5">{t("What's included")}</h3>
                   <ul className="space-y-3">
                     {[
-                      `${lessons.length} video lessons`,
-                      `Level: ${course.level}`,
-                      course.duration ? `Duration: ${course.duration}` : null,
-                      'Sequential learning path',
-                      'Progress tracking',
-                      'Certificate of completion',
-                      'Lifetime access',
+                      t("{count} video lessons", { count: lessons.length }),
+                      t("Level: {level}", { level: t(course.level) }),
+                      course.duration ? t("Duration: {duration}", { duration: t(course.duration) }) : null,
+                      t("Sequential learning path"),
+                      t("Progress tracking"),
+                      t("Certificate of completion"),
+                      t("Lifetime access"),
                     ].filter(Boolean).map((item) => (
                       <li key={item} className="flex items-center gap-3 text-gray-700">
                         <svg className="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -356,18 +358,29 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
 
                 {/* Right: pricing card */}
                 <div className="p-8 flex flex-col justify-center items-center text-center bg-gray-50">
-                  {course.price > 0 ? (
+                  {course.onSale === false ? (
                     <>
-                      <p className="text-gray-500 text-sm mb-1">One-time payment</p>
+                      <p className="font-orbitron text-2xl font-bold text-gray-900 mb-2">{t("Enrolment is not open yet")}</p>
+                      <p className="text-gray-500 text-sm mb-6">{t("Leave an application and we'll write to you when the course opens.")}</p>
+                      <Link
+                        href="/apply"
+                        className="w-full max-w-xs py-4 bg-gradient-to-r from-primary-blue to-blue-700 text-white font-bold rounded-xl hover:opacity-90 transition-all text-center text-lg block"
+                      >
+                        {t("Apply Now")}
+                      </Link>
+                    </>
+                  ) : course.price > 0 ? (
+                    <>
+                      <p className="text-gray-500 text-sm mb-1">{t("One-time payment")}</p>
                       <p className="font-orbitron text-5xl font-bold text-gray-900 mb-1">{priceFormatted}</p>
-                      <p className="text-gray-400 text-sm mb-6">Lifetime access</p>
+                      <p className="text-gray-400 text-sm mb-6">{t("Lifetime access")}</p>
 
                       <button
                         onClick={handleBuyNow}
                         disabled={buyLoading}
                         className="w-full max-w-xs py-4 bg-gradient-to-r from-primary-blue to-blue-700 text-white font-bold rounded-xl hover:opacity-90 transition-all text-lg disabled:opacity-60 mb-3"
                       >
-                        {buyLoading ? 'Redirecting to payment...' : 'Buy Now'}
+                        {buyLoading ? t("Redirecting to payment...") : t("Buy Now")}
                       </button>
 
                       {buyError && (
@@ -376,42 +389,42 @@ export default function CoursePage({ params }: { params: Promise<{ courseId: str
                         </div>
                       )}
 
-                      <p className="text-xs text-gray-400 mb-1">🔒 Secure payment via Stripe</p>
+                      <p className="text-xs text-gray-400 mb-1">{"🔒 "}{t("Secure payment via Stripe")}</p>
                       <p className="text-xs text-gray-400 mb-4">
-                        By purchasing you agree to our{' '}
-                        <Link href="/terms" target="_blank" className="underline hover:text-gray-600">Terms of Service</Link>
-                        {' '}and{' '}
-                        <Link href="/privacy" target="_blank" className="underline hover:text-gray-600">Privacy Policy</Link>
+                        {t("By purchasing you agree to our")}{' '}
+                        <Link href="/terms" target="_blank" className="underline hover:text-gray-600">{t("Terms of Service")}</Link>
+                        {' '}{t("and")}{' '}
+                        <Link href="/privacy" target="_blank" className="underline hover:text-gray-600">{t("Privacy Policy")}</Link>
                       </p>
 
                       <div className="w-full max-w-xs border-t border-gray-200 pt-4">
-                        <p className="text-sm text-gray-500 mb-2">Want to join the team first?</p>
+                        <p className="text-sm text-gray-500 mb-2">{t("Want to join the team first?")}</p>
                         <Link
                           href="/apply"
                           className="text-primary-blue font-semibold hover:underline text-sm"
                         >
-                          Submit an application →
+                          {t("Submit an application")}{" →"}
                         </Link>
                       </div>
                     </>
                   ) : (
                     <>
-                      <p className="font-orbitron text-3xl font-bold text-gray-900 mb-2">Free</p>
-                      <p className="text-gray-500 text-sm mb-6">Apply to get access</p>
+                      <p className="font-orbitron text-3xl font-bold text-gray-900 mb-2">{t("Free")}</p>
+                      <p className="text-gray-500 text-sm mb-6">{t("Apply to get access")}</p>
                       <Link
                         href="/apply"
                         className="w-full max-w-xs py-4 bg-gradient-to-r from-primary-blue to-blue-700 text-white font-bold rounded-xl hover:opacity-90 transition-all text-center text-lg block"
                       >
-                        Apply Now
+                        {t("Apply Now")}
                       </Link>
                     </>
                   )}
 
                   {!session && (
                     <p className="mt-4 text-sm text-gray-500">
-                      Already have an account?{' '}
+                      {t("Already have an account?")}{' '}
                       <Link href={`/auth/login?callbackUrl=/lessons/${courseId}`} className="text-primary-blue font-semibold hover:underline">
-                        Sign in
+                        {t("Sign in")}
                       </Link>
                     </p>
                   )}

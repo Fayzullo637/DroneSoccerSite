@@ -15,6 +15,8 @@ export interface Course {
   level: string;
   thumbnail: string | null;
   published: boolean;
+  /** false = shown on the site, but cannot be bought */
+  onSale?: boolean;
 }
 
 export interface Lesson {

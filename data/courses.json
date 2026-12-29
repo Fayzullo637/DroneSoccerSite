@@ -8,7 +8,8 @@
     "duration": "4 weeks",
     "level": "Beginner",
     "thumbnail": null,
-    "published": true
+    "published": true,
+    "onSale": false
   },
   {
     "id": "2",
@@ -19,7 +20,8 @@
     "duration": "6 weeks",
     "level": "Intermediate",
     "thumbnail": null,
-    "published": true
+    "published": true,
+    "onSale": false
   },
   {
     "id": "3",
@@ -30,7 +32,8 @@
     "duration": "8 weeks",
     "level": "Intermediate",
     "thumbnail": null,
-    "published": true
+    "published": true,
+    "onSale": false
   },
   {
     "id": "4",
@@ -41,6 +44,7 @@
     "duration": "8 weeks",
     "level": "Advanced",
     "thumbnail": null,
-    "published": true
+    "published": true,
+    "onSale": false
   }
 ]

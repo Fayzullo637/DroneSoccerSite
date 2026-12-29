@@ -1,15 +1,11 @@
 import { NextResponse } from "next/server";
 import { mailConfigured, sendMail } from "@/lib/mail";
-import sharp from "sharp";
-import path from "path";
 import { checkRateLimit, stripDangerousKeys } from "@/lib/fileRateLimit";
 import { createUser, generatePassword, getUserByEmail } from "@/lib/users";
 import { createVerifyToken } from "@/lib/verifyTokens";
-import { dataPath, readJson, writeData, writeFile, withLock } from "@/lib/store";
+import { dataPath, readJson, writeData, withLock } from "@/lib/store";
 
 const DATA_FILE = dataPath("applications.json");
-
-const PASSPORT_PHOTOS_DIR = dataPath("passport-photos");
 
 interface Application {
   id: string;
@@ -18,16 +14,18 @@ interface Application {
   email: string;
   phone: string;
   telegram: string;
-  passportNumber: string;
-  passportPhoto?: string;
   age: string;
+  /** Parent or guardian, only for applicants under 18 */
+  guardianName?: string;
+  guardianPhone?: string;
+  guardianConsent?: string;
   experience: string;
   course: string;
   message: string;
   submittedAt: string;
 }
 
-type ApplicationField = Exclude<keyof Application, "id" | "submittedAt" | "passportPhoto">;
+type ApplicationField = Exclude<keyof Application, "id" | "submittedAt">;
 
 async function getApplications(): Promise<Application[]> {
   return stripDangerousKeys(await readJson(DATA_FILE, [])) as Application[];
@@ -87,21 +85,23 @@ function buildEmailHtml(data: Omit<Application, "id" | "submittedAt">, submitted
           </div>
           <div class="field">
             <div class="field-label">Phone</div>
-            <div class="field-value">${escapeHtml(data.phone)}</div>
+            <div class="field-value">${escapeHtml(data.phone || "—")}</div>
           </div>
           <div class="field">
             <div class="field-label">Telegram</div>
-            <div class="field-value">@${escapeHtml(data.telegram)}</div>
-          </div>
-          <div class="field">
-            <div class="field-label">Passport Number</div>
-            <div class="field-value">${escapeHtml(data.passportNumber || "—")}</div>
+            <div class="field-value">${data.telegram ? `@${escapeHtml(data.telegram)}` : "—"}</div>
           </div>
           <div class="divider"></div>
           <div class="field">
             <div class="field-label">Age</div>
             <div class="field-value">${escapeHtml(data.age)}</div>
           </div>
+          ${data.guardianName ? `
+          <div class="field">
+            <div class="field-label">Parent or Guardian (gave consent)</div>
+            <div class="field-value">${escapeHtml(data.guardianName)}, ${escapeHtml(data.guardianPhone || "")}</div>
+          </div>
+          ` : ""}
           <div class="field">
             <div class="field-label">Experience Level</div>
             <div class="field-value">${experienceLabels[data.experience] || escapeHtml(data.experience)}</div>
@@ -137,21 +137,6 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#039;");
 }
 
-/** Phone photos are several MB; keep them readable but small. */
-async function shrinkPhoto(file: File): Promise<{ data: Buffer; ext: string }> {
-  const original = Buffer.from(await file.arrayBuffer());
-  try {
-    const data = await sharp(original)
-      .rotate()
-      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 80 })
-      .toBuffer();
-    return { data, ext: "jpg" };
-  } catch {
-    return { data: original, ext: file.type.split("/")[1].replace("jpeg", "jpg") };
-  }
-}
-
 export async function POST(request: Request) {
   try {
     // Extract IP address from headers
@@ -184,9 +169,8 @@ export async function POST(request: Request) {
     for (const [key, value] of formData.entries()) {
       if (typeof value === 'string') body[key as ApplicationField] = value;
     }
-    const passportPhotoFile = formData.get('passportPhoto') as File | null;
 
-    const requiredFields: ApplicationField[] = ["firstName", "lastName", "email", "phone", "telegram", "passportNumber", "age", "experience", "course"];
+    const requiredFields: ApplicationField[] = ["firstName", "lastName", "email", "age", "experience", "course"];
     for (const field of requiredFields) {
       if (!body[field] || String(body[field]).trim() === "") {
         return NextResponse.json(
@@ -196,33 +180,19 @@ export async function POST(request: Request) {
       }
     }
 
-    // Validate passport number (Uzbekistan format: 2 uppercase letters + 7 digits)
-    const passportRegex = /^[A-Z]{2}\d{7}$/;
-    if (!passportRegex.test(body.passportNumber.toUpperCase())) {
-      return NextResponse.json(
-        { error: "Invalid passport number. Format: 2 letters + 7 digits (e.g. AD1234567)" },
-        { status: 400 }
-      );
+    // One way to reach the applicant besides email is enough
+    if (!body.phone?.trim() && !body.telegram?.trim()) {
+      return NextResponse.json({ error: "Enter a phone number or a Telegram username" }, { status: 400 });
     }
-    body.passportNumber = body.passportNumber.toUpperCase();
 
-    // Validate passport photo
-    if (!passportPhotoFile || passportPhotoFile.size === 0) {
-      return NextResponse.json(
-        { error: "Passport photo is required" },
-        { status: 400 }
-      );
+    const age = Number(body.age);
+    if (!Number.isInteger(age) || age < 1 || age > 120) {
+      return NextResponse.json({ error: "Invalid age" }, { status: 400 });
     }
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(passportPhotoFile.type)) {
+    const isMinor = age < 18;
+    if (isMinor && (!body.guardianName?.trim() || !body.guardianPhone?.trim() || body.guardianConsent !== "yes")) {
       return NextResponse.json(
-        { error: "Passport photo must be JPG, PNG or WebP" },
-        { status: 400 }
-      );
-    }
-    if (passportPhotoFile.size > 5 * 1024 * 1024) {
-      return NextResponse.json(
-        { error: "Passport photo must be under 5MB" },
+        { error: "Applicants under 18 need a parent's name, phone number and consent" },
         { status: 400 }
       );
     }
@@ -233,8 +203,10 @@ export async function POST(request: Request) {
       email: 254,
       phone: 30,
       telegram: 50,
-      passportNumber: 9,
       age: 3,
+      guardianName: 200,
+      guardianPhone: 30,
+      guardianConsent: 3,
       experience: 50,
       course: 50,
       message: 2000,
@@ -266,7 +238,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const photo = await shrinkPhoto(passportPhotoFile);
     const submittedAt = new Date().toISOString();
 
     const newApplication = await withLock(DATA_FILE, async () => {
@@ -279,23 +250,19 @@ export async function POST(request: Request) {
 
       const appId = String(maxId + 1);
 
-      // Save passport photo
-      let passportPhotoFilename = "";
-      if (passportPhotoFile) {
-        passportPhotoFilename = `${appId}_${Date.now()}.${photo.ext}`;
-        await writeFile(path.join(PASSPORT_PHOTOS_DIR, passportPhotoFilename), photo.data);
-      }
-
       const application: Application = {
         id: appId,
         firstName: body.firstName,
         lastName: body.lastName,
         email: body.email,
-        phone: body.phone,
-        telegram: body.telegram,
-        passportNumber: body.passportNumber,
-        passportPhoto: passportPhotoFilename || undefined,
+        phone: body.phone || "",
+        telegram: body.telegram || "",
         age: body.age,
+        ...(isMinor && {
+          guardianName: body.guardianName,
+          guardianPhone: body.guardianPhone,
+          guardianConsent: body.guardianConsent,
+        }),
         experience: body.experience,
         course: body.course,
         message: body.message || "",

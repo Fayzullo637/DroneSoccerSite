@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { useT } from '@/components/I18n';
 
 interface VideoPlayerProps {
   videoFile: string;
@@ -157,6 +158,7 @@ function YouTubePlayer({
   onComplete?: () => void;
   userId?: string;
 }) {
+  const t = useT();
   const [completed, setCompleted] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
@@ -188,29 +190,29 @@ function YouTubePlayer({
             <svg className="w-12 h-12 text-red-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
             </svg>
-            <p className="text-white font-semibold text-lg">Playback blocked</p>
-            <p className="text-white/50 text-sm mt-1">Watermark protection was triggered.</p>
+            <p className="text-white font-semibold text-lg">{t("Playback blocked")}</p>
+            <p className="text-white/50 text-sm mt-1">{t("Watermark protection was triggered.")}</p>
             <button onClick={() => setBlocked(false)} className="mt-4 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm rounded-lg transition-colors">
-              Resume
+              {t("Resume")}
             </button>
           </div>
         )}
       </div>
       <div className="bg-gray-900 px-4 py-3 flex items-center justify-between">
-        <span className="text-white/50 text-sm">YouTube video</span>
+        <span className="text-white/50 text-sm">{t("YouTube video")}</span>
         {completed ? (
           <span className="text-green-400 text-sm font-semibold flex items-center gap-1">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
             </svg>
-            Completed
+            {t("Completed")}
           </span>
         ) : (
           <button
             onClick={markComplete}
             className="px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors"
           >
-            Mark as Complete
+            {t("Mark as Complete")}
           </button>
         )}
       </div>
@@ -226,6 +228,7 @@ function LocalVideoPlayer({
   onComplete,
   userId,
 }: VideoPlayerProps) {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -326,10 +329,10 @@ function LocalVideoPlayer({
             <svg className="w-12 h-12 text-red-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
             </svg>
-            <p className="text-white font-semibold text-lg">Playback blocked</p>
-            <p className="text-white/50 text-sm mt-1">Watermark protection was triggered.</p>
+            <p className="text-white font-semibold text-lg">{t("Playback blocked")}</p>
+            <p className="text-white/50 text-sm mt-1">{t("Watermark protection was triggered.")}</p>
             <button onClick={() => setBlocked(false)} className="mt-4 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm rounded-lg transition-colors">
-              Resume
+              {t("Resume")}
             </button>
           </div>
         )}
@@ -356,7 +359,7 @@ function LocalVideoPlayer({
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
               </svg>
-              Completed
+              {t("Completed")}
             </span>
           )}
         </div>

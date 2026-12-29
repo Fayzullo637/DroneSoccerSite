@@ -3,9 +3,10 @@ import { Inter, Orbitron } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import LayoutShell from "@/components/LayoutShell";
+import { getI18n, getT } from "@/lib/i18n-server";
 
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: '--font-inter',
 });
 
@@ -15,9 +16,11 @@ const orbitron = Orbitron({
   weight: ['400', '500', '700', '900'],
 });
 
-export const metadata: Metadata = {
-  title: "Drone Soccer - Professional Team & Training",
-  description: "Join the future of competitive drone sports. Professional drone soccer team offering training in Class 40, Class 20, and Drone Racing.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+  title: t("Drone Soccer Uzbekistan: the drone soccer team of Uzbekistan"),
+  description: t("Drone soccer team of Uzbekistan: our results, the rules of Class 40 and Class 20, competitions and how to join."),
   keywords: ["drone soccer", "drone racing", "drone sports", "fpv drones", "competitive drones"],
   manifest: "/manifest.json",
   appleWebApp: {
@@ -28,21 +31,23 @@ export const metadata: Metadata = {
   other: {
     "mobile-web-app-capable": "yes",
   },
-};
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale, dictionary } = await getI18n();
   return (
-    <html lang="en" className={`${inter.variable} ${orbitron.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${orbitron.variable}`}>
       <head>
         <meta name="theme-color" content="#0066CC" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
       </head>
       <body className="font-inter">
-        <Providers>
+        <Providers locale={locale} dictionary={dictionary}>
           <LayoutShell>{children}</LayoutShell>
         </Providers>
       </body>

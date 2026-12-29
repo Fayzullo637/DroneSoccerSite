@@ -1,9 +1,7 @@
 import { Router, Request, Response } from "express";
 import multer from "multer";
-import path from "path";
-import fs from "fs/promises";
 import nodemailer from "nodemailer";
-import { readJson, writeJson, getDataDir } from "../utils/fileStore";
+import { readJson, writeJson } from "../utils/fileStore";
 import { Application } from "../models";
 import { createUser, generatePassword, getUserByEmail } from "../services/user.service";
 import { escapeHtml } from "../utils/sanitize";
@@ -12,16 +10,7 @@ import { rateLimit } from "../middleware/rateLimit";
 const router = Router();
 const FILE = "applications.json";
 
-const PHOTOS_DIR = path.join(getDataDir(), "passport-photos");
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    cb(null, allowed.includes(file.mimetype));
-  },
-});
+const upload = multer();
 
 const experienceLabels: Record<string, string> = {
   none: "No Experience",
@@ -50,16 +39,17 @@ const courseLabels: Record<string, string> = {
  *         multipart/form-data:
  *           schema:
  *             type: object
- *             required: [firstName, lastName, email, phone, telegram, passportNumber, passportPhoto, age, experience, course]
+ *             required: [firstName, lastName, email, age, experience, course]
  *             properties:
  *               firstName: { type: string }
  *               lastName: { type: string }
  *               email: { type: string, format: email }
  *               phone: { type: string }
  *               telegram: { type: string }
- *               passportNumber: { type: string, example: "AD1234567" }
- *               passportPhoto: { type: string, format: binary }
  *               age: { type: string }
+ *               guardianName: { type: string, description: "Required under 18" }
+ *               guardianPhone: { type: string, description: "Required under 18" }
+ *               guardianConsent: { type: string, enum: ["yes"], description: "Required under 18" }
  *               experience: { type: string, enum: [none, beginner, intermediate, advanced, professional] }
  *               course: { type: string, enum: [general, racing, soccer-40, soccer-20] }
  *               message: { type: string }
@@ -71,13 +61,13 @@ const courseLabels: Record<string, string> = {
 router.post(
   "/",
   rateLimit({ windowMs: 5 * 60 * 1000, max: 1, prefix: "apply" }),
-  upload.single("passportPhoto"),
+  upload.none(),
   async (req: Request, res: Response) => {
     try {
       const body = req.body;
 
       // Validate required fields
-      const required = ["firstName", "lastName", "email", "phone", "telegram", "passportNumber", "age", "experience", "course"];
+      const required = ["firstName", "lastName", "email", "age", "experience", "course"];
       for (const field of required) {
         if (!body[field] || String(body[field]).trim() === "") {
           res.status(400).json({ error: `Field "${field}" is required` });
@@ -85,17 +75,20 @@ router.post(
         }
       }
 
-      // Validate passport number
-      const passportRegex = /^[A-Z]{2}\d{7}$/;
-      body.passportNumber = body.passportNumber.toUpperCase();
-      if (!passportRegex.test(body.passportNumber)) {
-        res.status(400).json({ error: "Invalid passport number. Format: 2 letters + 7 digits (e.g. AD1234567)" });
+      // One way to reach the applicant besides email is enough
+      if (!body.phone?.trim() && !body.telegram?.trim()) {
+        res.status(400).json({ error: "Enter a phone number or a Telegram username" });
         return;
       }
 
-      // Validate passport photo
-      if (!req.file) {
-        res.status(400).json({ error: "Passport photo is required" });
+      const age = Number(body.age);
+      if (!Number.isInteger(age) || age < 1 || age > 120) {
+        res.status(400).json({ error: "Invalid age" });
+        return;
+      }
+      const isMinor = age < 18;
+      if (isMinor && (!body.guardianName?.trim() || !body.guardianPhone?.trim() || body.guardianConsent !== "yes")) {
+        res.status(400).json({ error: "Applicants under 18 need a parent's name, phone number and consent" });
         return;
       }
 
@@ -121,22 +114,19 @@ router.post(
       const maxId = applications.reduce((m, a) => Math.max(m, parseInt(a.id) || 0), 0);
       const appId = String(maxId + 1);
 
-      // Save passport photo
-      await fs.mkdir(PHOTOS_DIR, { recursive: true });
-      const ext = req.file.mimetype === "image/png" ? ".png" : req.file.mimetype === "image/webp" ? ".webp" : ".jpg";
-      const photoFilename = `${appId}_${Date.now()}${ext}`;
-      await fs.writeFile(path.join(PHOTOS_DIR, photoFilename), req.file.buffer);
-
       const application: Application = {
         id: appId,
         firstName: body.firstName,
         lastName: body.lastName,
         email: body.email,
-        phone: body.phone,
-        telegram: body.telegram,
-        passportNumber: body.passportNumber,
-        passportPhoto: photoFilename,
+        phone: body.phone || "",
+        telegram: body.telegram || "",
         age: body.age,
+        ...(isMinor && {
+          guardianName: body.guardianName,
+          guardianPhone: body.guardianPhone,
+          guardianConsent: body.guardianConsent,
+        }),
         experience: body.experience,
         course: body.course,
         message: body.message || "",
@@ -190,7 +180,7 @@ async function sendEmails(body: any, submittedAt: string, studentPassword: strin
     to: notificationEmail,
     subject: `New Application: ${body.firstName} ${body.lastName} - ${courseLabels[body.course] || body.course}`,
     html: `<p><strong>${escapeHtml(body.firstName)} ${escapeHtml(body.lastName)}</strong> applied for ${courseLabels[body.course]}.</p>
-           <p>Email: ${escapeHtml(body.email)} | Passport: ${escapeHtml(body.passportNumber)} | Telegram: @${escapeHtml(body.telegram)}</p>`,
+           <p>Email: ${escapeHtml(body.email)} | Phone: ${escapeHtml(body.phone || "—")} | Telegram: ${escapeHtml(body.telegram || "—")}</p>`,
   });
 
   // Student welcome email

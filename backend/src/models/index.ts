@@ -66,9 +66,10 @@ export interface Application {
   email: string;
   phone: string;
   telegram: string;
-  passportNumber: string;
-  passportPhoto?: string;
   age: string;
+  guardianName?: string;
+  guardianPhone?: string;
+  guardianConsent?: string;
   experience: string;
   course: string;
   message: string;

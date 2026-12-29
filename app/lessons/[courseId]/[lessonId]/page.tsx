@@ -5,11 +5,13 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import VideoPlayer from '@/components/VideoPlayer';
+import { useT } from '@/components/I18n';
 
 interface Lesson { id: string; title: string; description: string; order: number; durationSeconds: number; videoFile: string | null; courseId: string; }
 interface ProgressEntry { lessonId: string; completed: boolean; watchedSeconds: number; }
 
 export default function LessonPage({ params }: { params: Promise<{ courseId: string; lessonId: string }> }) {
+  const t = useT();
   const { courseId, lessonId } = use(params);
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -92,15 +94,15 @@ export default function LessonPage({ params }: { params: Promise<{ courseId: str
 
   return (
     <div className="min-h-screen bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 pt-56 pb-8">
+      <div className="max-w-7xl mx-auto px-4 pt-28 pb-8">
         {/* Breadcrumb */}
         <div className="flex items-center justify-between text-sm text-white/50 mb-6">
           <div className="flex items-center gap-2">
-            <Link href="/lessons" className="hover:text-white">Courses</Link>
+            <Link href="/lessons" className="hover:text-white">{t("Courses")}</Link>
             <span>/</span>
-            <Link href={`/lessons/${courseId}`} className="hover:text-white">Course</Link>
+            <Link href={`/lessons/${courseId}`} className="hover:text-white">{t("Course")}</Link>
             <span>/</span>
-            <span className="text-white/80">Lesson {lesson.order}</span>
+            <span className="text-white/80">{t("Lesson {number}", { number: lesson.order })}</span>
           </div>
           {(session?.user as any)?.id && (
             <span className="text-white/30 text-xs font-mono">ID: {(session?.user as any)?.id}</span>
@@ -119,22 +121,22 @@ export default function LessonPage({ params }: { params: Promise<{ courseId: str
           />
         ) : (
           <div className="bg-gray-800 rounded-xl p-20 text-center text-gray-500">
-            Video not available yet
+            {t("Video not available yet")}
           </div>
         )}
 
         {/* Lesson info */}
         <div className="mt-6 flex items-start justify-between gap-4">
           <div>
-            <h1 className="font-orbitron text-2xl font-bold text-white mb-2">{lesson.title}</h1>
-            {lesson.description && <p className="text-gray-400">{lesson.description}</p>}
+            <h1 className="font-orbitron text-2xl font-bold text-white mb-2">{t(lesson.title)}</h1>
+            {lesson.description && <p className="text-gray-400">{t(lesson.description)}</p>}
           </div>
           {lessonCompleted && nextLesson && (
             <Link
               href={`/lessons/${courseId}/${nextLesson.id}`}
               className="flex-shrink-0 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors flex items-center gap-2"
             >
-              Next lesson
+              {t("Next lesson")}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/>
               </svg>
@@ -148,7 +150,7 @@ export default function LessonPage({ params }: { params: Promise<{ courseId: str
             href={`/lessons/${courseId}`}
             className="text-primary-blue hover:underline text-sm font-semibold"
           >
-            ← Back to all lessons
+            {"← "}{t("Back to all lessons")}
           </Link>
         </div>
       </div>

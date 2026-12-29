@@ -28,6 +28,9 @@ export async function POST(request: Request) {
     if (!course || !course.published) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
+    if (course.onSale === false) {
+      return NextResponse.json({ error: "This course is not on sale yet" }, { status: 403 });
+    }
 
     const userId = (session.user as any)?.id;
     const alreadyOwned = await hasPurchasedCourse(userId, courseId);

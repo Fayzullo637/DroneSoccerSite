@@ -7,7 +7,7 @@
   --color-primary-white: #FFFFFF;
 
   /* Fonts - Map to Tailwind utilities */
-  --font-family-orbitron: var(--font-orbitron), 'Orbitron', sans-serif;
+  --font-family-orbitron: var(--font-orbitron), var(--font-inter), sans-serif;
   --font-family-inter: var(--font-inter), 'Inter', sans-serif;
 }
 
@@ -22,20 +22,13 @@
 }
 
 @layer base {
-  /* Fixed sponsor bar + menu = 192px: keep #anchor targets visible below them */
+  /* Fixed menu = 80px: keep #anchor targets visible below it */
   html {
-    scroll-padding-top: 11rem;
+    scroll-padding-top: 4rem;
   }
 
   body {
     @apply bg-gray-50 text-gray-900;
-  }
-
-  /* Учитываем высоту навигации + спонсорской полосы */
-  /* Спонсорская полоса: ~52px, Навигация: 80px, Итого: ~132px */
-  .pt-20 {
-    padding-top: 8.25rem;
-    /* 132px */
   }
 }
 
@@ -168,4 +161,12 @@
   .bg-gradient-primary {
     @apply bg-gradient-to-r from-primary-blue to-primary-red;
   }
+}
+
+/* Phones: long headings (Uzbek and Russian words are longer) must fit the screen */
+@media (max-width: 480px) {
+  .font-orbitron.text-5xl { font-size: 2.25rem; line-height: 1.15; }
+  .font-orbitron.text-4xl { font-size: 1.875rem; line-height: 1.2; }
+  .font-orbitron.text-3xl { font-size: 1.5rem; line-height: 1.25; }
+  h1, h2, h3 { overflow-wrap: break-word; }
 }

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import SponsorsBar from './SponsorsBar';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useLocale, useT } from '@/components/I18n';
 
 interface Notification {
   id: string;
@@ -16,6 +17,8 @@ interface Notification {
 }
 
 export default function Navigation() {
+  const t = useT();
+  const locale = useLocale();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
@@ -70,26 +73,23 @@ export default function Navigation() {
   if (pathname?.startsWith('/admin')) return null;
 
   const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/about-drone-soccer', label: 'About Drone Soccer' },
-    { href: '/about-team', label: 'About Team' },
-    { href: '/lessons', label: 'Lessons' },
-    { href: '/apply', label: 'Apply' },
+    { href: '/', label: t("Home") },
+    { href: '/about-drone-soccer', label: t("About Drone Soccer") },
+    { href: '/about-team', label: t("About Team") },
+    { href: '/lessons', label: t("Lessons") },
+    { href: '/apply', label: t("Apply") },
   ];
 
   const competitionLinks = [
-    { href: '/competitions#class40', label: 'Class 40' },
-    { href: '/competitions#class20', label: 'Class 20' },
-    { href: '/competitions#racing', label: 'Drone Racing' },
+    { href: '/competitions#class40', label: t("Class 40") },
+    { href: '/competitions#class20', label: t("Class 20") },
+    { href: '/competitions#racing', label: t("Drone Racing") },
   ];
 
   return (
     <>
-      {/* Спонсорская полоса */}
-      <SponsorsBar />
-
       {/* Основная навигация */}
-      <nav className={`fixed w-full top-28 z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-white/95 backdrop-blur-sm shadow-md'
+      <nav className={`fixed w-full top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-white/95 backdrop-blur-sm shadow-md'
         }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
@@ -105,7 +105,7 @@ export default function Navigation() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className={`hidden xl:flex items-center whitespace-nowrap ${session ? 'space-x-4' : 'space-x-6'}`}>
+            <div className={`hidden xl:flex items-center whitespace-nowrap ${session ? (locale === 'en' ? 'space-x-3 text-sm' : 'space-x-2 text-sm') : locale === 'en' ? 'space-x-6' : 'space-x-4'}`}>
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -124,7 +124,7 @@ export default function Navigation() {
               */}
               <div className="relative group h-full flex items-center">
                 <button className="nav-link flex items-center space-x-1 h-full">
-                  <span>Competitions</span>
+                  <span>{t("Competitions")}</span>
                   <svg className="w-4 h-4 transition-transform group-hover:rotate-180 duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
@@ -147,8 +147,10 @@ export default function Navigation() {
               </div>
 
               <Link href="/shop" className={`nav-link ${pathname === '/shop' ? 'active' : ''}`}>
-                Shop
+                {t("Shop")}
               </Link>
+
+              <LanguageSwitcher />
 
               {session ? (
                 <div className="flex items-center space-x-3">
@@ -157,7 +159,7 @@ export default function Navigation() {
                     <button
                       onClick={handleOpenNotif}
                       className="relative p-2 text-gray-500 hover:text-primary-blue transition-colors"
-                      aria-label="Notifications"
+                      aria-label={t("Notifications")}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -173,14 +175,14 @@ export default function Navigation() {
                     {notifOpen && (
                       <div className="absolute right-0 top-full mt-2 w-80 whitespace-normal bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                          <span className="font-semibold text-gray-900 text-sm">Notifications</span>
+                          <span className="font-semibold text-gray-900 text-sm">{t("Notifications")}</span>
                           {notifications.length > 0 && (
-                            <Link href="/dashboard" onClick={() => setNotifOpen(false)} className="text-xs text-primary-blue hover:underline">View all</Link>
+                            <Link href="/dashboard" onClick={() => setNotifOpen(false)} className="text-xs text-primary-blue hover:underline">{t("View all")}</Link>
                           )}
                         </div>
                         <div className="max-h-72 overflow-y-auto">
                           {notifications.length === 0 ? (
-                            <div className="px-4 py-6 text-center text-gray-400 text-sm">No notifications yet</div>
+                            <div className="px-4 py-6 text-center text-gray-400 text-sm">{t("No notifications yet")}</div>
                           ) : (
                             notifications.slice(0, 5).map(n => (
                               <div
@@ -189,15 +191,15 @@ export default function Navigation() {
                               >
                                 {n.link ? (
                                   <Link href={n.link} onClick={() => setNotifOpen(false)}>
-                                    <p className="text-sm font-semibold text-gray-900">{n.title}</p>
+                                    <p className="text-sm font-semibold text-gray-900">{t(n.title)}</p>
                                     <p className="text-xs text-gray-500 mt-0.5">{n.message}</p>
-                                    <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString()}</p>
+                                    <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString(locale)}</p>
                                   </Link>
                                 ) : (
                                   <>
-                                    <p className="text-sm font-semibold text-gray-900">{n.title}</p>
+                                    <p className="text-sm font-semibold text-gray-900">{t(n.title)}</p>
                                     <p className="text-xs text-gray-500 mt-0.5">{n.message}</p>
-                                    <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString()}</p>
+                                    <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString(locale)}</p>
                                   </>
                                 )}
                               </div>
@@ -215,21 +217,23 @@ export default function Navigation() {
                     onClick={() => signOut({ callbackUrl: '/' })}
                     className="btn-secondary text-sm px-4 py-2"
                   >
-                    Logout
+                    {t("Logout")}
                   </button>
                 </div>
               ) : (
                 <Link href="/auth/login" className="btn-primary text-sm px-4 py-2">
-                  Login
+                  {t("Login")}
                 </Link>
               )}
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* Mobile: language and menu button */}
+            <div className="xl:hidden flex items-center gap-3 z-10">
+            <LanguageSwitcher />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="xl:hidden text-gray-700 hover:text-primary-blue focus:outline-none z-10"
-              aria-label="Toggle mobile menu"
+              className="text-gray-700 hover:text-primary-blue focus:outline-none z-10"
+              aria-label={t("Toggle mobile menu")}
             >
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {isMobileMenuOpen ? (
@@ -239,11 +243,12 @@ export default function Navigation() {
                 )}
               </svg>
             </button>
+            </div>
           </div>
         </div>
 
         {/* Mobile Navigation Menu */}
-        <div className={`xl:hidden transition-all duration-300 ${isMobileMenuOpen ? 'max-h-[calc(100vh-12rem)] overflow-y-auto opacity-100' : 'max-h-0 overflow-hidden invisible opacity-0'
+        <div className={`xl:hidden transition-all duration-300 ${isMobileMenuOpen ? 'max-h-[calc(100vh-5rem)] overflow-y-auto opacity-100' : 'max-h-0 overflow-hidden invisible opacity-0'
           }`}>
           <div className="px-4 py-4 bg-white border-t border-gray-200 space-y-2">
             {navLinks.map((link) => (
@@ -262,7 +267,7 @@ export default function Navigation() {
 
             {/* Mobile Competitions Section */}
             <div className="py-2">
-              <p className="text-gray-500 text-sm font-semibold mb-2 px-4">Competitions</p>
+              <p className="text-gray-500 text-sm font-semibold mb-2 px-4">{t("Competitions")}</p>
               {competitionLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -283,7 +288,7 @@ export default function Navigation() {
                 : 'text-gray-700 hover:bg-gray-50 hover:text-primary-blue'
                 }`}
             >
-              Shop
+              {t("Shop")}
             </Link>
 
             {session ? (
@@ -293,20 +298,20 @@ export default function Navigation() {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block py-3 px-4 rounded-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-blue transition-colors"
                 >
-                  My Dashboard
+                  {t("My Dashboard")}
                 </Link>
                 <Link
                   href="/profile"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block py-3 px-4 rounded-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-blue transition-colors"
                 >
-                  Profile
+                  {t("Profile")}
                 </Link>
                 <button
                   onClick={() => { setIsMobileMenuOpen(false); signOut({ callbackUrl: '/' }); }}
                   className="w-full text-left py-3 px-4 rounded-lg font-medium text-red-600 hover:bg-red-50 transition-colors"
                 >
-                  Logout
+                  {t("Logout")}
                 </button>
               </div>
             ) : (
@@ -315,7 +320,7 @@ export default function Navigation() {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block py-3 px-4 rounded-lg font-medium text-white bg-primary-blue hover:bg-blue-700 text-center transition-colors"
               >
-                Login
+                {t("Login")}
               </Link>
             )}
           </div>

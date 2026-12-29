@@ -143,8 +143,8 @@ export async function GET(
       thickness: 1,
       color: rgb(0.8, 0.8, 0.8),
     });
-    page.drawText("DroneSoccer Training Academy  •  Authorized Certificate", {
-      x: width / 2 - fontRegular.widthOfTextAtSize("DroneSoccer Training Academy  •  Authorized Certificate", 10) / 2,
+    page.drawText("DroneSoccer Training Academy  •  Team Certificate", {
+      x: width / 2 - fontRegular.widthOfTextAtSize("DroneSoccer Training Academy  •  Team Certificate", 10) / 2,
       y: 82,
       size: 10,
       font: fontRegular,

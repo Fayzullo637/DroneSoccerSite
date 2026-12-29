@@ -5,8 +5,8 @@
     "title": "Introduction to Drone Components",
     "description": "Overview of the main parts of a drone: frame, motors, ESCs, flight controller and battery. Learn what each component does.",
     "order": 1,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "2",
@@ -14,8 +14,8 @@
     "title": "Understanding Flight Controllers",
     "description": "Deep dive into flight controllers — how they work, popular options, and how to configure basic settings for your first build.",
     "order": 2,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "3",
@@ -23,8 +23,8 @@
     "title": "Assembling Your First Drone",
     "description": "Step-by-step assembly guide — soldering ESCs, mounting motors, connecting the flight controller and securing the frame.",
     "order": 3,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "4",
@@ -32,8 +32,8 @@
     "title": "Pre-flight Safety Checklist",
     "description": "Essential safety procedures before every flight — checking props, battery voltage, motor direction, and failsafe settings.",
     "order": 4,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "5",
@@ -41,8 +41,8 @@
     "title": "Basic Piloting Techniques",
     "description": "Learn throttle control, hovering, yaw, pitch and roll. Practice routines for building muscle memory as a beginner pilot.",
     "order": 5,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "6",
@@ -50,18 +50,17 @@
     "title": "Maintenance and Troubleshooting",
     "description": "How to inspect and replace broken props, diagnose motor issues, re-solder connections and keep your drone in top condition.",
     "order": 6,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
-
   {
     "id": "7",
     "courseId": "2",
     "title": "Racing Drone Build Basics",
     "description": "Learn the specific components needed for a racing build — lightweight frames, high-KV motors, and racing-tuned ESCs.",
     "order": 1,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "8",
@@ -69,8 +68,8 @@
     "title": "FPV Goggles and Camera Setup",
     "description": "Setting up your FPV system — choosing the right camera, VTX power, goggles, and getting a clean video feed.",
     "order": 2,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "9",
@@ -78,8 +77,8 @@
     "title": "PID Tuning for Speed",
     "description": "Understanding PID values and how to tune them for maximum speed and responsiveness on the race track.",
     "order": 3,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "10",
@@ -87,8 +86,8 @@
     "title": "Gate and Flag Navigation",
     "description": "Techniques for flying through gates at high speed — approach angles, throttle management and cornering.",
     "order": 4,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "11",
@@ -96,8 +95,8 @@
     "title": "Race Strategy and Lap Times",
     "description": "How to read a race course, plan your racing line, and shave seconds off your lap times through consistent practice.",
     "order": 5,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "12",
@@ -105,18 +104,17 @@
     "title": "Competition Rules and Etiquette",
     "description": "Official racing rules, frequency management, crash recovery procedures, and professional conduct at events.",
     "order": 6,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
-
   {
     "id": "13",
     "courseId": "3",
     "title": "What is Drone Soccer Class 40?",
     "description": "Introduction to Class 40 drone soccer — the rules, field dimensions, scoring system, and what makes it different from other drone sports.",
     "order": 1,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "14",
@@ -124,17 +122,17 @@
     "title": "Class 40 Drone Specifications",
     "description": "Detailed look at Class 40 drone specs — cage design, motor limits, battery rules, and allowed modifications.",
     "order": 2,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "15",
     "courseId": "3",
     "title": "Offensive Flying Techniques",
-    "description": "How to carry and score with the ball — positioning, speed control, and breaking through the opposing defense.",
+    "description": "How the Striker scores — positioning, speed control, and breaking through the opposing defense.",
     "order": 3,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "16",
@@ -142,8 +140,8 @@
     "title": "Defensive Strategies",
     "description": "Blocking, intercepting and protecting your goal — defensive positioning and communication with teammates.",
     "order": 4,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "17",
@@ -151,8 +149,8 @@
     "title": "Team Coordination and Roles",
     "description": "Assigning player roles, radio communication during matches, and developing team plays for competitive advantage.",
     "order": 5,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "18",
@@ -160,18 +158,17 @@
     "title": "Match Preparation and Warm-up",
     "description": "Pre-match drone checks, battery management during tournaments, and mental preparation for competitive play.",
     "order": 6,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
-
   {
     "id": "19",
     "courseId": "4",
     "title": "Class 20 Overview and Rules",
     "description": "Introduction to Class 20 — the most agile and compact format of drone soccer, its unique rules and international standards.",
     "order": 1,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "20",
@@ -179,8 +176,8 @@
     "title": "Building a Class 20 Drone",
     "description": "Components specific to Class 20 — ultra-light frames, small motors, and how to balance weight vs. performance.",
     "order": 2,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "21",
@@ -188,17 +185,17 @@
     "title": "Precision Control at High Speed",
     "description": "Micro-adjustment techniques for Class 20 — how to maintain accuracy when flying at top speed in tight spaces.",
     "order": 3,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "22",
     "courseId": "4",
     "title": "Advanced Offensive Plays",
-    "description": "Complex multi-player offensive patterns, fake-outs, and quick-pass strategies to break through tough defenses.",
+    "description": "Complex multi-player offensive patterns, fake-outs, and ways to open a lane for the Striker through tough defenses.",
     "order": 4,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "23",
@@ -206,8 +203,8 @@
     "title": "Elite Defense and Goalkeeping",
     "description": "Advanced goalkeeper positioning, shot-blocking reflexes, and counter-attack launch techniques for Class 20.",
     "order": 5,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   },
   {
     "id": "24",
@@ -215,7 +212,7 @@
     "title": "Tournament Play and Championship Mindset",
     "description": "How to prepare for national and international competitions — bracket strategy, handling pressure, and peak performance.",
     "order": 6,
-    "durationSeconds": 213,
-    "videoFile": "https://youtu.be/dQw4w9WgXcQ?si=Smbu_zN3l_IFyQjt"
+    "durationSeconds": 0,
+    "videoFile": null
   }
 ]

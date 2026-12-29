@@ -1,47 +1,34 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { LOCALES } from '@/lib/i18n';
+import { useLocale } from './I18n';
 
+const names = { en: 'English', uz: 'O‘zbekcha', ru: 'Русский' };
+
+/** Plain links: middleware.ts remembers the language and returns to the same page. */
 export default function LanguageSwitcher() {
-  const pathname = usePathname();
-  const router = useRouter();
-
-  // Detect current locale from path prefix
-  const locale = pathname.startsWith('/ru') ? 'ru' : 'en';
-
-  const handleLanguageChange = (newLocale: string) => {
-    if (newLocale === locale) return;
-    if (newLocale === 'ru') {
-      router.push('/ru' + (pathname.startsWith('/en') ? pathname.slice(3) : pathname));
-    } else {
-      router.push(pathname.startsWith('/ru') ? pathname.slice(3) || '/' : pathname);
-    }
-  };
+  const current = useLocale();
+  const pathname = usePathname() ?? '/';
+  const query = useSearchParams()?.toString();
 
   return (
-    <div className="flex items-center gap-2">
-      <button
-        onClick={() => handleLanguageChange('en')}
-        className={`px-3 py-1 text-sm font-medium transition-colors rounded ${
-          locale === 'en'
-            ? 'bg-primary-blue text-white'
-            : 'text-gray-300 hover:text-white'
-        }`}
-        aria-label="Switch to English"
-      >
-        EN
-      </button>
-      <button
-        onClick={() => handleLanguageChange('ru')}
-        className={`px-3 py-1 text-sm font-medium transition-colors rounded ${
-          locale === 'ru'
-            ? 'bg-primary-blue text-white'
-            : 'text-gray-300 hover:text-white'
-        }`}
-        aria-label="Переключить на русский"
-      >
-        RU
-      </button>
+    <div className="flex items-center rounded-lg bg-gray-100 p-1">
+      {LOCALES.map((locale) => (
+        <a
+          key={locale}
+          href={`/${locale}${pathname === '/' ? '' : pathname}${query ? `?${query}` : ''}`}
+          lang={locale}
+          hrefLang={locale}
+          aria-label={names[locale]}
+          aria-current={locale === current ? 'true' : undefined}
+          className={`px-2 py-1 text-xs font-bold uppercase rounded-md transition-colors ${
+            locale === current ? 'bg-white text-primary-blue shadow-sm' : 'text-gray-600 hover:text-primary-blue'
+          }`}
+        >
+          {locale}
+        </a>
+      ))}
     </div>
   );
 }

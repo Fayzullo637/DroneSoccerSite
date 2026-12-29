@@ -1,9 +1,20 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { LOCALE_COOKIE } from "@/lib/i18n";
 
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
+
+  // /uz/about-team → remember Uzbek and open /about-team
+  const language = pathname.match(/^\/(en|uz|ru)(\/.*)?$/);
+  if (language) {
+    const url = req.nextUrl.clone();
+    url.pathname = (language[2] ?? "/").replace(/^[/\\]+/, "/");
+    const res = NextResponse.redirect(url);
+    res.cookies.set(LOCALE_COOKIE, language[1], { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    return res;
+  }
 
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
   const isAdmin = token?.role === "admin";

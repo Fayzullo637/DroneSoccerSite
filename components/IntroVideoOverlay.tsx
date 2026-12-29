@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { VideoWatermark } from './VideoPlayer';
+import { useT } from '@/components/I18n';
 
 interface IntroVideoOverlayProps {
   videoFile: string;
@@ -48,6 +49,7 @@ function YouTubeIntroOverlay({ videoId, totalDuration, onComplete, userId }: {
   onComplete: () => void;
   userId?: string;
 }) {
+  const t = useT();
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const elapsedRef = useRef(0);
@@ -177,8 +179,8 @@ function YouTubeIntroOverlay({ videoId, totalDuration, onComplete, userId }: {
     <div className="fixed inset-0 z-[9999] bg-black flex flex-col select-none">
       {/* Header */}
       <div className="px-6 py-3 text-center flex-shrink-0">
-        <p className="font-orbitron text-white text-lg font-bold mb-1">Welcome to Drone Soccer</p>
-        <p className="text-white/70 text-sm">Please watch this introduction video completely before accessing the course.</p>
+        <p className="font-orbitron text-white text-lg font-bold mb-1">{t("Welcome to Drone Soccer")}</p>
+        <p className="text-white/70 text-sm">{t("Please watch this introduction video completely before accessing the course.")}</p>
       </div>
 
       {/* Video container — fills remaining space */}
@@ -195,8 +197,8 @@ function YouTubeIntroOverlay({ videoId, totalDuration, onComplete, userId }: {
       {/* Progress bar */}
       <div className="px-6 py-3 flex-shrink-0">
         <div className="flex justify-between text-white/60 text-xs mb-1">
-          <span>Progress</span>
-          <span>{mm}:{ss} remaining</span>
+          <span>{t("Progress")}</span>
+          <span>{t("{time} remaining", { time: `${mm}:${ss}` })}</span>
         </div>
         <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden">
           <div
@@ -205,11 +207,11 @@ function YouTubeIntroOverlay({ videoId, totalDuration, onComplete, userId }: {
           />
         </div>
         <p className="text-white/40 text-xs text-center mt-2">
-          The course will unlock automatically when the video finishes.
+          {t("The course will unlock automatically when the video finishes.")}
         </p>
       </div>
 
-      {saving && <div className="mt-4 text-white/80 text-sm">Saving progress...</div>}
+      {saving && <div className="mt-4 text-white/80 text-sm">{t("Saving progress...")}</div>}
     </div>
   );
 }
@@ -217,6 +219,7 @@ function YouTubeIntroOverlay({ videoId, totalDuration, onComplete, userId }: {
 // ─── Local video Intro (full anti-skip) ───────────────────────────────────────
 
 function LocalIntroOverlay({ videoFile, totalDuration, onComplete, userId }: IntroVideoOverlayProps) {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastValidTimeRef = useRef(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -299,8 +302,8 @@ function LocalIntroOverlay({ videoFile, totalDuration, onComplete, userId }: Int
   return (
     <div className="fixed inset-0 z-[9999] bg-black flex flex-col">
       <div className="px-6 py-3 text-center flex-shrink-0">
-        <p className="font-orbitron text-white text-lg font-bold mb-1">Welcome to Drone Soccer</p>
-        <p className="text-white/70 text-sm">Please watch this introduction video completely before accessing the course.</p>
+        <p className="font-orbitron text-white text-lg font-bold mb-1">{t("Welcome to Drone Soccer")}</p>
+        <p className="text-white/70 text-sm">{t("Please watch this introduction video completely before accessing the course.")}</p>
       </div>
       <div className="flex-1 relative min-h-0">
         <video
@@ -316,8 +319,8 @@ function LocalIntroOverlay({ videoFile, totalDuration, onComplete, userId }: Int
       </div>
       <div className="px-6 py-3 flex-shrink-0">
         <div className="flex justify-between text-white/60 text-xs mb-1">
-          <span>Progress</span>
-          <span>{mm}:{ss} remaining</span>
+          <span>{t("Progress")}</span>
+          <span>{t("{time} remaining", { time: `${mm}:${ss}` })}</span>
         </div>
         <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden">
           <div
@@ -325,9 +328,9 @@ function LocalIntroOverlay({ videoFile, totalDuration, onComplete, userId }: Int
             style={{ width: `${percent}%` }}
           />
         </div>
-        <p className="text-white/40 text-xs text-center mt-2">The course will unlock automatically when the video finishes.</p>
+        <p className="text-white/40 text-xs text-center mt-2">{t("The course will unlock automatically when the video finishes.")}</p>
       </div>
-      {saving && <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white/80 text-sm">Saving progress...</div>}
+      {saving && <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white/80 text-sm">{t("Saving progress...")}</div>}
     </div>
   );
 }

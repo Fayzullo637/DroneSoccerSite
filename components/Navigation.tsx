@@ -95,13 +95,8 @@ export default function Navigation() {
           <div className="flex justify-between items-center h-20">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center space-x-3 z-10 flex-shrink-0">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary-blue to-primary-red rounded-lg flex items-center justify-center transform hover:scale-110 transition-transform duration-300">
-                <span className="text-white font-orbitron font-bold text-xl">DS</span>
-              </div>
-              <span className="font-orbitron text-2xl font-bold text-gradient hidden sm:block xl:text-xl whitespace-nowrap">
-                DRONE SOCCER
-              </span>
+            <Link href="/" className="flex items-center z-10 flex-shrink-0">
+              <img src="/icons/logo-wide.svg" alt="Drone Soccer Uzbekistan" className="h-9 sm:h-12 w-auto" />
             </Link>
 
             {/* Desktop Navigation */}

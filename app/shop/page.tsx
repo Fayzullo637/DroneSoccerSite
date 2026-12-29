@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useT } from '@/components/I18n';
+import { PageHero } from '@/components/PageBlocks';
 
 interface Product {
   id: string;
@@ -67,15 +68,23 @@ export default function ShopPage() {
   const empty = !loading && products.length === 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-orbitron font-bold text-gray-900">{t("Drone Shop")}</h1>
-            <p className="text-gray-500 mt-1">{t("Professional equipment for Drone Soccer")}</p>
+    <div className="bg-gray-50 pt-20">
+      <PageHero
+        title={t("Drone Shop")}
+        text={t("Professional equipment for Drone Soccer")}
+        image="/photos/build-frame.jpg"
+      >
+        {empty && (
+          <div className="mt-10 pt-7 border-t border-white/25 max-w-xl">
+            <p className="text-2xl font-bold">{t("The shop is not open yet")}</p>
+            <p className="text-lg text-blue-100 mt-2">{t("Our products will appear here.")}</p>
           </div>
+        )}
+      </PageHero>
+
+      {!empty && <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[50vh]">
+
+        <div className="flex justify-end mb-8">
           {/* Cart button */}
           {products.length > 0 && <button
             onClick={() => setCartOpen(true)}
@@ -152,8 +161,8 @@ export default function ShopPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 text-gray-400">
-            <p className="text-xl font-semibold">{empty ? t("The shop is not open yet") : t("No products found")}</p>
-            <p className="text-sm mt-2">{empty ? t("Our products will appear here.") : t("Try a different search or category")}</p>
+            <p className="text-xl font-semibold">{t("No products found")}</p>
+            <p className="text-sm mt-2">{t("Try a different search or category")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -206,7 +215,7 @@ export default function ShopPage() {
             })}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Cart Drawer */}
       {cartOpen && (

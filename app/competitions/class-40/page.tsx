@@ -1,21 +1,20 @@
 import Link from 'next/link';
+import { PageHero } from '@/components/PageBlocks';
 import { getT } from '@/lib/i18n-server';
+import { pageTitle } from '@/lib/page-title';
+
+export const generateMetadata = pageTitle((t) => t("Class 40"));
 
 export default async function Class40Page() {
   const t = await getT();
   return (
     <div className="pt-20 min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary-blue to-blue-700 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="font-orbitron text-4xl md:text-6xl font-bold mb-6">
-            {t("Dronesoccer 40 Class")}
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl">
-            {t("The main class of drone soccer, played with 40 cm drones")}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={t("Dronesoccer 40 Class")}
+        text={t("The main class of drone soccer, played with 40 cm drones")}
+        image="/photos/jeonju-build.jpg"
+        position="60% 45%"
+      />
 
       {/* Main Content */}
       <section className="py-16">
@@ -124,7 +123,7 @@ export default async function Class40Page() {
             </div>
 
           {/* CTA Section */}
-          <div className="bg-gradient-to-r from-primary-blue to-primary-red rounded-2xl shadow-lg p-8 md:p-12 text-center text-white">
+          <div className="bg-[#081B45] rounded-lg shadow-lg p-8 md:p-12 text-center text-white">
             <h2 className="font-orbitron text-3xl font-bold mb-4">{t("Ready to Compete?")}</h2>
             <p className="text-xl mb-8 text-white/90">
               {t("Join our elite drone soccer program and compete at the highest level")}

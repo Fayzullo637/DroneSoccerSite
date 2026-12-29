@@ -42,7 +42,7 @@ export default function AdminLogin() {
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-primary-blue font-orbitron font-bold text-3xl">DS</span>
+            <img src="/icons/logo.svg" alt="Drone Soccer" className="w-16 h-auto" />
           </div>
           <h1 className="font-orbitron text-4xl font-bold text-white mb-2">
             Admin Panel

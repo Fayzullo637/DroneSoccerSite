@@ -34,13 +34,13 @@ export default function HeroCarousel() {
             <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-400">
               <Link
                 href="/apply"
-                className="px-8 py-4 bg-gradient-to-r from-primary-blue to-primary-red text-white font-bold rounded-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 inline-block text-center"
+                className="px-9 py-4 bg-[#D31116] border-2 border-[#D31116] text-white text-lg font-bold rounded-lg hover:bg-[#A90D11] hover:border-[#A90D11] transition-colors inline-block text-center"
               >
                 {t("Join Our Team")}
               </Link>
               <Link
                 href="/lessons"
-                className="px-8 py-4 bg-white/10 backdrop-blur-sm border-2 border-white text-white font-bold rounded-lg hover:bg-white/20 transition-all duration-300 inline-block text-center"
+                className="px-9 py-4 bg-white border-2 border-white text-[#081B45] text-lg font-bold rounded-lg hover:bg-blue-50 transition-colors inline-block text-center"
               >
                 {t("Explore Courses")}
               </Link>

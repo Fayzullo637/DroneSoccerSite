@@ -98,9 +98,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ courseId: s
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-gradient-to-br from-primary-blue to-blue-700 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <span className="text-white font-orbitron font-bold text-sm">DS</span>
-          </div>
+          <img src="/icons/logo.svg" alt="" className="h-12 w-auto mx-auto mb-3" />
           <h1 className="font-orbitron text-xl font-bold text-gray-900">DroneSoccer</h1>
           <p className="text-gray-500 text-sm mt-1">{t("Secure Checkout")}</p>
         </div>

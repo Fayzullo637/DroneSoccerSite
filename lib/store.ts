@@ -134,7 +134,7 @@ export async function writeData(file: string, value: unknown): Promise<void> {
   await fs.rename(tmp, file);
 }
 
-/** Save a private binary file (passport photo). */
+/** Save a binary file (a picture). */
 export async function writeFile(file: string, data: Buffer): Promise<void> {
   if (DATABASE_URL) {
     const pool = await database();
@@ -143,6 +143,21 @@ export async function writeFile(file: string, data: Buffer): Promise<void> {
   }
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, data);
+}
+
+/** A file saved with writeFile, or null when there is none. */
+export async function readBinary(file: string): Promise<Buffer | null> {
+  if (DATABASE_URL) {
+    const pool = await database();
+    const { rows } = await pool.query("select data from files where name = $1", [nameOf(file)]);
+    return rows[0]?.data ?? null;
+  }
+  try {
+    return await fs.readFile(file);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw err;
+  }
 }
 
 /** Serialise read-modify-write cycles per file so simultaneous requests don't lose data. */

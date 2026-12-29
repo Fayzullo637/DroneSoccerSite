@@ -4,22 +4,19 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import OurProjects from '@/components/OurProjects';
+import { CallToAction, PageHero, SectionHead, SpeedLine } from '@/components/PageBlocks';
 import { useT } from '@/components/I18n';
 
 const courses = [
   {
     id: '1',
     title: 'General Drone Course',
+    image: '/photos/jeonju-build.jpg',
+    position: '60% 40%',
     subtitle: 'Assembly and Basic Principles',
     description: 'Learn the fundamentals of drone technology, assembly, and basic piloting skills. Perfect for absolute beginners.',
     duration: '4 weeks',
     level: 'Beginner',
-    icon: (
-      <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-      </svg>
-    ),
-    gradient: 'from-blue-500 to-blue-700',
     features: [
       'Drone anatomy and components',
       'Basic electronics and wiring',
@@ -32,16 +29,12 @@ const courses = [
   {
     id: '2',
     title: 'Drone Racing',
+    image: '/photos/simulator.jpg',
+    position: '70% 60%',
     subtitle: 'Advanced Piloting for Speed',
     description: 'Master high-speed piloting techniques and racing strategies. Take your flying skills to the next level.',
     duration: '6 weeks',
     level: 'Intermediate',
-    icon: (
-      <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-      </svg>
-    ),
-    gradient: 'from-purple-500 to-purple-700',
     features: [
       'Advanced flight dynamics',
       'Racing line optimization',
@@ -54,16 +47,12 @@ const courses = [
   {
     id: '3',
     title: 'Drone Soccer - Class 40',
+    image: '/photos/balls.jpg',
+    position: '60% 60%',
     subtitle: 'Tactics and Piloting (40cm Drones)',
     description: 'Learn competitive drone soccer with larger 40cm drones. Focus on team tactics and strategic play.',
     duration: '8 weeks',
     level: 'Intermediate',
-    icon: (
-      <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-      </svg>
-    ),
-    gradient: 'from-primary-blue to-blue-800',
     features: [
       'Class 40 drone specifications',
       'Team formation and roles',
@@ -76,16 +65,12 @@ const courses = [
   {
     id: '4',
     title: 'Drone Soccer - Class 20',
+    image: '/photos/match.jpg',
+    position: '70% 30%',
     subtitle: 'Tactics and Piloting (20cm Drones)',
     description: 'Master agile play with compact 20cm drones. Focus on precision, speed, and advanced team coordination.',
     duration: '8 weeks',
     level: 'Advanced',
-    icon: (
-      <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
-      </svg>
-    ),
-    gradient: 'from-primary-red to-red-800',
     features: [
       'Class 20 drone specifications',
       'Advanced agility techniques',
@@ -118,165 +103,86 @@ export default function Lessons() {
   const myCourses = courses.filter((c) => purchasedIds.includes(c.id));
   const otherCourses = courses.filter((c) => !purchasedIds.includes(c.id));
 
+  // The line under a course grows with its level
+  const levelLine: Record<string, string> = { Beginner: 'w-1/3', Intermediate: 'w-2/3', Advanced: 'w-full' };
+
+  const courseCard = (course: (typeof courses)[number], owned: boolean) => (
+    <article key={course.id} className="flex flex-col">
+      <Link
+        href={`/lessons/${course.id}`}
+        className="group relative block aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-lg bg-[#081B45] text-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-primary-blue"
+      >
+        <img
+          src={course.image}
+          alt=""
+          loading="lazy"
+          style={{ objectPosition: course.position }}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081B45] via-[#081B45]/55 via-45% to-transparent" />
+        {owned && <span className="absolute top-4 left-4 px-3 py-1.5 bg-green-700 font-bold rounded">{t("Purchased")}</span>}
+        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+          <h3 className="font-orbitron text-2xl sm:text-3xl xl:text-4xl font-bold leading-tight">{t(course.title)}</h3>
+          <p className="text-lg text-blue-50 mt-2">{t(course.subtitle)}</p>
+        </div>
+      </Link>
+      <SpeedLine className={`mt-5 bg-[#E30F13] ${levelLine[course.level]}`} />
+      <p className="mt-2 text-lg text-gray-700">
+        <span className="font-bold text-gray-900">{t(course.level)}</span>, {t(course.duration)}
+      </p>
+      <p className="text-lg text-gray-700 leading-relaxed mt-4 mb-6">{t(course.description)}</p>
+      <h4 className="font-bold text-gray-900 mb-3">{t("What You'll Learn")}</h4>
+      <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2 text-gray-700 list-disc pl-5 marker:text-[#E30F13] mb-7">
+        {course.features.map((feature) => <li key={feature}>{t(feature)}</li>)}
+      </ul>
+      <Link href={`/lessons/${course.id}`} className="mt-auto self-start px-8 py-4 bg-primary-blue text-white font-bold rounded-lg hover:bg-blue-800 transition-colors">
+        {owned ? t("Go to Course") : t("View Course")}
+      </Link>
+    </article>
+  );
+
   return (
     <div className="pt-20">
-      {/* Hero Section */}
-      <section className="relative h-[50vh] bg-gradient-to-r from-primary-blue to-primary-red flex items-center">
-        <div className="absolute inset-0 bg-black/20"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <h1 className="font-orbitron text-5xl md:text-7xl font-bold text-white mb-6 animate-fade-in-up">
-            {t("Training Programs")}
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl animate-fade-in-up animation-delay-200">
-            {t("Professional drone courses for every skill level - from beginner to elite competitor")}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={t("Training Programs")}
+        text={t("Professional drone courses for every skill level - from beginner to elite competitor")}
+        image="/photos/turin-lesson.jpg"
+        position="60% 40%"
+      />
 
       {/* My Courses Section */}
       {status !== 'loading' && myCourses.length > 0 && (
-        <section className="py-16 bg-blue-50 border-b border-blue-100">
+        <section className="py-16 bg-blue-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center space-x-3 mb-10">
-              <div className="w-8 h-8 bg-primary-blue rounded-full flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <h2 className="font-orbitron text-2xl font-bold text-gray-800">{t("My Courses")}</h2>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {myCourses.map((course) => (
-                <div
-                  key={course.id}
-                  className="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-primary-blue"
-                >
-                  <div className={`bg-gradient-to-r ${course.gradient} p-8 text-white`}>
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-3 mb-2">
-                          <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold">
-                            {t(course.level)}
-                          </span>
-                          <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold">
-                            {t(course.duration)}
-                          </span>
-                          <span className="px-3 py-1 bg-white rounded-full text-sm font-bold text-primary-blue">
-                            {t("Purchased")}
-                          </span>
-                        </div>
-                        <h3 className="font-orbitron text-3xl font-bold mb-2">{t(course.title)}</h3>
-                        <p className="text-white/90 text-lg font-semibold">{t(course.subtitle)}</p>
-                      </div>
-                      <div className="ml-4">{course.icon}</div>
-                    </div>
-                    <p className="text-white/80 leading-relaxed">{t(course.description)}</p>
-                  </div>
-                  <div className="p-8">
-                    <h4 className="font-orbitron font-bold text-xl mb-4 text-gray-800">{t("What You'll Learn")}</h4>
-                    <ul className="space-y-3 mb-8">
-                      {course.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-start">
-                          <svg className="w-6 h-6 text-primary-blue mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                          </svg>
-                          <span className="text-gray-700">{t(feature)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      href={`/lessons/${course.id}`}
-                      className={`block w-full text-center px-6 py-4 bg-gradient-to-r ${course.gradient} text-white font-bold rounded-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
-                    >
-                      {t("Go to Course")}{" →"}
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <SectionHead title={t("My Courses")} />
+            <div className="grid lg:grid-cols-2 gap-x-12 gap-y-20">{myCourses.map((course) => courseCard(course, true))}</div>
           </div>
         </section>
       )}
 
       {/* All Courses Section */}
-      <section className="py-20 bg-white">
+      <section className="py-20 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="section-heading">{myCourses.length > 0 ? t("Other Courses") : t("Our Courses")}</h2>
-            <p className="section-subheading">
-              {t("Choose the perfect course to match your goals and skill level")}
-            </p>
-          </div>
-
+          <SectionHead
+            title={myCourses.length > 0 ? t("Other Courses") : t("Our Courses")}
+            text={t("Choose the perfect course to match your goals and skill level")}
+          />
           {otherCourses.length === 0 ? (
-            <p className="text-center text-gray-500 text-lg">{t("You have enrolled in all available courses!")}</p>
+            <p className="text-gray-600 text-lg">{t("You have enrolled in all available courses!")}</p>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {otherCourses.map((course) => (
-                <div
-                  key={course.id}
-                  className="bg-white rounded-2xl shadow-xl overflow-hidden transform hover:-translate-y-2 transition-all duration-300 hover:shadow-2xl border border-gray-100"
-                >
-                  <div className={`bg-gradient-to-r ${course.gradient} p-8 text-white`}>
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-3 mb-2">
-                          <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold">
-                            {t(course.level)}
-                          </span>
-                          <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold">
-                            {t(course.duration)}
-                          </span>
-                        </div>
-                        <h3 className="font-orbitron text-3xl font-bold mb-2">{t(course.title)}</h3>
-                        <p className="text-white/90 text-lg font-semibold">{t(course.subtitle)}</p>
-                      </div>
-                      <div className="ml-4">{course.icon}</div>
-                    </div>
-                    <p className="text-white/80 leading-relaxed">{t(course.description)}</p>
-                  </div>
-                  <div className="p-8">
-                    <h4 className="font-orbitron font-bold text-xl mb-4 text-gray-800">{t("What You'll Learn")}</h4>
-                    <ul className="space-y-3 mb-8">
-                      {course.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-start">
-                          <svg className="w-6 h-6 text-primary-blue mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                          </svg>
-                          <span className="text-gray-700">{t(feature)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      href={`/lessons/${course.id}`}
-                      className={`block w-full text-center px-6 py-4 bg-gradient-to-r ${course.gradient} text-white font-bold rounded-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
-                    >
-                      {t("View Course")}
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <div className="grid lg:grid-cols-2 gap-x-12 gap-y-20">{otherCourses.map((course) => courseCard(course, false))}</div>
           )}
         </div>
       </section>
 
       <OurProjects />
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary-blue to-primary-red">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="font-orbitron text-4xl md:text-5xl font-bold text-white mb-6">{t("Ready to Start Learning?")}</h2>
-          <p className="text-xl text-white/90 mb-8">{t("Take the first step towards becoming a professional drone pilot")}</p>
-          <Link
-            href="/apply"
-            className="px-8 py-4 bg-white text-primary-blue font-bold rounded-lg hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl inline-block transform hover:scale-105"
-          >
-            {t("Apply Now")}
-          </Link>
-        </div>
-      </section>
+      <CallToAction
+        title={t("Ready to Start Learning?")}
+        text={t("Take the first step towards becoming a professional drone pilot")}
+        href="/apply"
+        button={t("Apply Now")}
+      />
     </div>
   );
 }

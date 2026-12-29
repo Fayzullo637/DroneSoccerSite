@@ -87,7 +87,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gradient-to-r from-primary-blue to-blue-700 text-white font-bold py-3 rounded-lg hover:opacity-90 transition-all disabled:opacity-50"
+          className="w-full bg-primary-blue text-white font-bold py-3 rounded-lg hover:opacity-90 transition-all disabled:opacity-50"
         >
           {loading ? t("Signing in...") : t("Sign In")}
         </button>
@@ -110,11 +110,11 @@ function LoginForm() {
 export default function StudentLogin() {
   const t = useT();
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-primary-blue flex items-center justify-center px-4 pt-20">
+    <div className="min-h-screen bg-[#081B45] bg-[linear-gradient(rgb(8_27_69/0.72),rgb(8_27_69/0.9)),url('/photos/arena-team.jpg')] bg-cover bg-center flex items-center justify-center px-4 pt-20 pb-12">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-primary-blue font-orbitron font-bold text-3xl">DS</span>
+          <div className="inline-block bg-white rounded-lg px-5 py-3 mb-6">
+            <img src="/icons/logo.svg" alt="Drone Soccer" className="w-28 h-auto" />
           </div>
           <h1 className="font-orbitron text-4xl font-bold text-white mb-2">{t("Student Portal")}</h1>
           <p className="text-white/70">{t("Access your video lessons")}</p>

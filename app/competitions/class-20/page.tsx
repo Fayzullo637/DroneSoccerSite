@@ -1,21 +1,20 @@
 import Link from 'next/link';
+import { PageHero } from '@/components/PageBlocks';
 import { getT } from '@/lib/i18n-server';
+import { pageTitle } from '@/lib/page-title';
+
+export const generateMetadata = pageTitle((t) => t("Class 20"));
 
 export default async function Class20Page() {
   const t = await getT();
   return (
     <div className="pt-20 min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary-red to-red-700 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="font-orbitron text-4xl md:text-6xl font-bold mb-6">
-            {t("Dronesoccer 20 Class")}
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl">
-            {t("The light class of drone soccer, played with 20 cm drones")}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={t("Dronesoccer 20 Class")}
+        text={t("The light class of drone soccer, played with 20 cm drones")}
+        image="/photos/match.jpg"
+        position="75% 30%"
+      />
 
       {/* Main Content */}
       <section className="py-16">

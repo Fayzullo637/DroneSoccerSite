@@ -1,21 +1,20 @@
 import Link from 'next/link';
+import { PageHero } from '@/components/PageBlocks';
 import { getT } from '@/lib/i18n-server';
+import { pageTitle } from '@/lib/page-title';
+
+export const generateMetadata = pageTitle((t) => t("Drone Racing"));
 
 export default async function DroneRacingPage() {
   const t = await getT();
   return (
     <div className="pt-20 min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="font-orbitron text-4xl md:text-6xl font-bold mb-6">
-            {t("FPV Drone Racing")}
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl">
-            {t("High-speed competitive racing combining precision piloting with cutting-edge FPV technology")}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={t("FPV Drone Racing")}
+        text={t("High-speed competitive racing combining precision piloting with cutting-edge FPV technology")}
+        image="/photos/simulator.jpg"
+        position="70% 50%"
+      />
 
       {/* Main Content */}
       <section className="py-16">

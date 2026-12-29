@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useT } from '@/components/I18n';
+import { PageHero, SectionHead, SpeedLine } from '@/components/PageBlocks';
 
 export default function Apply() {
   const t = useT();
@@ -73,7 +74,7 @@ export default function Apply() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 to-primary-blue flex items-center justify-center px-4 pt-20">
+      <div className="min-h-screen bg-[#081B45] bg-[linear-gradient(rgb(8_27_69/0.72),rgb(8_27_69/0.9)),url('/photos/arena-team.jpg')] bg-cover bg-center flex items-center justify-center px-4 pt-20 pb-12">
         <div className="max-w-lg w-full text-center">
           <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-500/30">
             <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -100,20 +101,20 @@ export default function Apply() {
     );
   }
 
+  const steps = [
+    { name: t("Application Review"), text: t("Our team reviews your application and matches you with the appropriate course and instructors.") },
+    { name: t("Initial Contact"), text: t("We'll reach out via email or phone to discuss your goals and schedule an orientation session.") },
+    { name: t("Start Training"), text: t("We'll contact you and tell you where and when the training takes place.") },
+  ];
+
   return (
     <div className="pt-20">
-      {/* Hero Section */}
-      <section className="relative h-[40vh] bg-gradient-to-r from-primary-blue to-primary-red flex items-center">
-        <div className="absolute inset-0 bg-black/20"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <h1 className="font-orbitron text-5xl md:text-7xl font-bold text-white mb-6 animate-fade-in-up">
-            {t("Apply Now")}
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl animate-fade-in-up animation-delay-200">
-            {t("Join our team and start your journey in competitive drone sports")}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={t("Apply Now")}
+        text={t("Join our team and start your journey in competitive drone sports")}
+        image="/photos/turin-remote.jpg"
+        position="70% 25%"
+      />
 
       {/* Application Form Section */}
       <section className="py-20 bg-gray-50">
@@ -375,7 +376,7 @@ export default function Apply() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full px-8 py-4 bg-gradient-to-r from-primary-blue to-primary-red text-white font-bold rounded-lg transition-all duration-300 transform ${
+                  className={`w-full px-8 py-4 bg-primary-blue text-white font-bold rounded-lg transition-all duration-300 transform ${
                     isLoading
                       ? 'opacity-70 cursor-not-allowed'
                       : 'hover:shadow-2xl hover:scale-105'
@@ -405,46 +406,22 @@ export default function Apply() {
         </div>
       </section>
 
-      {/* Info Section - Unchanged */}
-      <section className="py-20 bg-white">
+      {/* What happens after the application */}
+      <section className="py-20 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="section-heading">{t("What Happens Next?")}</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary-blue to-blue-700 rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="font-orbitron text-2xl font-bold text-white">1</span>
-              </div>
-              <h3 className="font-orbitron text-xl font-bold mb-3 text-gray-800">{t("Application Review")}</h3>
-              <p className="text-gray-600">
-                {t("Our team reviews your application and matches you with the appropriate course and instructors.")}
-              </p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="font-orbitron text-2xl font-bold text-white">2</span>
-              </div>
-              <h3 className="font-orbitron text-xl font-bold mb-3 text-gray-800">{t("Initial Contact")}</h3>
-              <p className="text-gray-600">
-                {t("We'll reach out via email or phone to discuss your goals and schedule an orientation session.")}
-              </p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary-red to-red-700 rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="font-orbitron text-2xl font-bold text-white">3</span>
-              </div>
-              <h3 className="font-orbitron text-xl font-bold mb-3 text-gray-800">{t("Start Training")}</h3>
-              <p className="text-gray-600">
-                {t("We'll contact you and tell you where and when the training takes place.")}
-              </p>
-            </div>
-
-          </div>
+          <SectionHead title={t("What Happens Next?")} />
+          <SpeedLine className="hidden md:block w-full h-4! bg-[#E30F13] mb-8" />
+          <ol className="grid md:grid-cols-3 gap-10 lg:gap-14">
+            {steps.map((step, i) => (
+              <li key={step.name} className="grid grid-cols-[4rem_1fr] md:block">
+                <span aria-hidden className="font-orbitron text-6xl lg:text-7xl font-bold text-[#2364EB] leading-none">{i + 1}</span>
+                <div className="md:mt-5">
+                  <h3 className="font-orbitron text-2xl font-bold text-gray-900 mb-3">{step.name}</h3>
+                  <p className="text-lg text-gray-700 leading-relaxed">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

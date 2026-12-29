@@ -212,3 +212,15 @@ test("a new version with a wrong database address is not put live", async () => 
     await broken.stop();
   }
 });
+
+test("a news picture uploaded by the admin is kept in the database, shrunk", async () => {
+  const admin = await login(ADMIN);
+  const form = new FormData();
+  form.set("image", new Blob([await photo()], { type: "image/jpeg" }), "p.jpg");
+  const res = await admin("/api/admin/news-image", { method: "POST", body: form });
+  assert.equal(res.status, 201);
+  const shown = await fetch(site.url + (await res.json()).image);
+  assert.equal(shown.status, 200);
+  const size = await sharp(Buffer.from(await shown.arrayBuffer())).metadata();
+  assert.ok(size.width <= 1200 && size.height <= 1200);
+});

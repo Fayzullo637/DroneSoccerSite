@@ -43,6 +43,15 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/dashboard/news',
+    label: 'News',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/dashboard/team',
     label: 'Team',
     icon: (
@@ -83,8 +92,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="px-6 py-5 border-b border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-              <span className="text-white font-bold text-sm">DS</span>
+            <div className="w-11 h-9 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
+              <img src="/icons/logo.svg" alt="" className="w-9 h-auto" />
             </div>
             <div>
               <p className="text-white font-bold text-sm leading-tight">DroneSoccer</p>
@@ -181,9 +190,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </svg>
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-blue-600 rounded-md flex items-center justify-center">
-              <span className="text-white font-bold text-xs">DS</span>
-            </div>
+            <img src="/icons/logo.svg" alt="" className="h-7 w-auto" />
             <span className="font-bold text-gray-900 text-sm">Admin Panel</span>
           </div>
         </div>

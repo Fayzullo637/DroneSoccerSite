@@ -266,3 +266,9 @@ test("all news page lists old and new news, newest first", async () => {
   assert.deepEqual(places, [...places].sort((a, b) => a - b), "newest must come first");
   assert.doesNotMatch(page, /ASPAN|Long Beach|Macau/i);
 });
+
+test("the footer shows the owner's email", async () => {
+  const footer = (await html("/")).match(/<footer[\s\S]*<\/footer>/)[0];
+  assert.match(footer, /uatoyev7@gmail\.com/);
+  assert.doesNotMatch(footer, /info@dronesoccer\.com/);
+});

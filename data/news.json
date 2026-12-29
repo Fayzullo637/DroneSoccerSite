@@ -1,0 +1,222 @@
+[
+  {
+    "id": "turin",
+    "date": "2026-12-15",
+    "monthOnly": true,
+    "title": {
+      "en": "Training at Turin Polytechnic University",
+      "uz": "Turin politexnika universitetida trening",
+      "ru": "Тренинг в Туринском политехническом университете"
+    },
+    "text": {
+      "en": "Our team held a practical training on drones in Tashkent: first in the simulator, then on the field.",
+      "uz": "Jamoamiz Toshkentda dronlar bo‘yicha amaliy trening o‘tkazdi: avval simulyatorda, keyin maydonda.",
+      "ru": "Наша команда провела в Ташкенте практический тренинг по дронам: сначала в симуляторе, потом на поле."
+    },
+    "link": "https://www.instagram.com/dronesocceruzbekistan/reel/DhYCBNBh16A/",
+    "image": "/news-images/2026-12-turin.jpg"
+  },
+  {
+    "id": "nukus",
+    "date": "2026-11-10",
+    "monthOnly": true,
+    "title": {
+      "en": "Drone Soccer project in Nukus",
+      "uz": "Nukusda Drone Soccer loyihasi",
+      "ru": "Проект Drone Soccer в Нукусе"
+    },
+    "text": {
+      "en": "The youth technopark in Nukus announced admission to its “Drone Soccer” project.",
+      "uz": "Nukusdagi yoshlar texnoparki “Drone Soccer” loyihasiga qabul e’lon qildi.",
+      "ru": "Молодёжный технопарк в Нукусе объявил набор в проект «Drone Soccer»."
+    },
+    "link": "https://www.instagram.com/texnopark.nukus/reel/DfhwFbLNE3S/",
+    "image": "/news-images/2026-11-nukus.jpg"
+  },
+  {
+    "id": "sehriyo",
+    "date": "2026-10-19",
+    "monthOnly": true,
+    "title": {
+      "en": "Drone soccer at Sehriyo School",
+      "uz": "Sehriyo maktabida dron futbol",
+      "ru": "Дрон-футбол в школе Sehriyo"
+    },
+    "text": {
+      "en": "Our team visited Sehriyo School in Tashkent and showed drone flights to the pupils.",
+      "uz": "Jamoamiz Toshkentdagi Sehriyo maktabiga borib, o‘quvchilarga dronlar uchishini ko‘rsatdi.",
+      "ru": "Наша команда побывала в ташкентской школе Sehriyo и показала ученикам полёты дронов."
+    },
+    "link": "https://www.instagram.com/sehriyouz/reel/DerTKdstZhS/",
+    "image": "/news-images/2026-10-sehriyo.jpg"
+  },
+  {
+    "id": "ict-week",
+    "date": "2026-09-22",
+    "endDate": "2026-09-25",
+    "onHome": true,
+    "title": {
+      "en": "ICT Week",
+      "uz": "ICT Week",
+      "ru": "ICT Week"
+    },
+    "text": {
+      "en": "Visitors of ICT Week Uzbekistan saw drone soccer.",
+      "uz": "ICT Week Uzbekistan mehmonlari dron futbolni ko‘rdi.",
+      "ru": "Гости ICT Week Uzbekistan увидели дрон-футбол."
+    },
+    "link": "https://timesca.com/what-we-found-at-ict-week-uzbekistan-startups-robots-and-the-next-wave-of-digital-innovation/",
+    "image": "/news-images/2026-09-ict-week.jpg"
+  },
+  {
+    "id": "maker-camp",
+    "date": "2026-08-24",
+    "endDate": "2026-08-28",
+    "title": {
+      "en": "Maker Camp",
+      "uz": "Maker Camp",
+      "ru": "Maker Camp"
+    },
+    "text": {
+      "en": "At the Maker Camp in Tashkent our team talked about drone soccer in English and showed how the drones fly.",
+      "uz": "Toshkentdagi Maker Camp oromgohida jamoamiz ingliz tilida dron futbol haqida gapirib berdi va dronlar uchishini ko‘rsatdi.",
+      "ru": "В лагере Maker Camp в Ташкенте наша команда рассказала о дрон-футболе на английском языке и показала полёты дронов."
+    },
+    "link": "https://www.instagram.com/dronesocceruzbekistan/reel/DdCI1DPO5iu/",
+    "image": "/news-images/2026-08-maker-camp.jpg"
+  },
+  {
+    "id": "technocamp",
+    "date": "2026-08-17",
+    "onHome": true,
+    "title": {
+      "en": "TechnoCamp",
+      "uz": "TechnoCamp",
+      "ru": "TechnoCamp"
+    },
+    "text": {
+      "en": "The drone soccer ball was demonstrated at the opening of TechnoCamp.",
+      "uz": "TechnoCamp ochilishida dron futbol to‘pi namoyish etildi.",
+      "ru": "На открытии TechnoCamp показали мяч для дрон-футбола."
+    },
+    "link": "https://www.instagram.com/muhandislik.assotsiatsiyasi/reel/DcJqde7NE2a/",
+    "image": "/news-images/2026-08-technocamp.jpg"
+  },
+  {
+    "id": "cyber-university",
+    "date": "2026-07-25",
+    "monthOnly": true,
+    "title": {
+      "en": "Drone soccer at Cyber University",
+      "uz": "Cyber University’da dron futbol",
+      "ru": "Дрон-футбол в Cyber University"
+    },
+    "text": {
+      "en": "We introduced drone soccer at Cyber University: the participants assembled drone balls and saw them fly on the netted field.",
+      "uz": "Cyber University’da dron futbolni tanishtirdik: ishtirokchilar dron to‘plarini yig‘ishdi va ularning to‘rli maydonda uchishini ko‘rishdi.",
+      "ru": "Мы познакомили Cyber University с дрон-футболом: участники собирали мячи-дроны и смотрели, как они летают на поле с сеткой."
+    },
+    "link": "https://www.instagram.com/madr1movmurod/reel/DbNxn_VNtJ_/",
+    "image": "/news-images/2026-07-cyber-university.jpg"
+  },
+  {
+    "id": "my5",
+    "date": "2026-07-08",
+    "onHome": true,
+    "title": {
+      "en": "MY5 talk show",
+      "uz": "MY5 tok-shousi",
+      "ru": "Ток-шоу на MY5"
+    },
+    "text": {
+      "en": "Umid Atoyev talked about drone soccer in the studio of the “Gapiring” show on the MY5 TV channel.",
+      "uz": "Umid Atoyev MY5 telekanalidagi “Gapiring” ko‘rsatuvi studiyasida dron futbol haqida gapirib berdi.",
+      "ru": "Умид Атоев рассказал о дрон-футболе в студии передачи «Gapiring» на телеканале MY5."
+    },
+    "link": "https://www.instagram.com/gapiring_my5/reel/Dah3nwGtD_8/",
+    "image": "/news-images/2026-07-my5.jpg"
+  },
+  {
+    "id": "first-place",
+    "date": "2026-04-30",
+    "title": {
+      "en": "1st place in Tashkent",
+      "uz": "Toshkentda 1-o‘rin",
+      "ru": "1-е место в Ташкенте"
+    },
+    "text": {
+      "en": "Our team won the drone soccer competition of the Shanghai Cooperation Organisation member states.",
+      "uz": "Jamoamiz ShHT davlatlari o‘rtasidagi dron futbol musobaqasida g‘olib bo‘ldi.",
+      "ru": "Наша команда выиграла соревнования по дрон-футболу среди стран ШОС."
+    },
+    "link": "https://www.instagram.com/stories/highlights/18072975833659519/",
+    "image": "/news-images/2026-04-first-place.jpg"
+  },
+  {
+    "id": "festival",
+    "date": "2026-04-28",
+    "endDate": "2026-04-30",
+    "title": {
+      "en": "“Kelajak muhandislari” festival",
+      "uz": "“Kelajak muhandislari” festivali",
+      "ru": "Фестиваль «Kelajak muhandislari»"
+    },
+    "text": {
+      "en": "Drone soccer matches were held at the engineering festival in Tashkent.",
+      "uz": "Toshkentdagi muhandislik festivalida dron futbol o‘yinlari o‘tdi.",
+      "ru": "На инженерном фестивале в Ташкенте прошли матчи по дрон-футболу."
+    },
+    "link": "https://gov.uz/oz/edu/news/view/159807",
+    "image": "/news-images/2026-04-festival.jpg"
+  },
+  {
+    "id": "telegram",
+    "date": "2026-02-02",
+    "title": {
+      "en": "Our Telegram channel",
+      "uz": "Telegram kanalimiz",
+      "ru": "Наш Telegram-канал"
+    },
+    "text": {
+      "en": "We opened a Telegram channel about the team and drone soccer.",
+      "uz": "Jamoa va dron futbol haqida Telegram kanal ochdik.",
+      "ru": "Мы открыли Telegram-канал о команде и дрон-футболе."
+    },
+    "link": "https://t.me/Dronesocceruzbekistan",
+    "image": "/news-images/2026-02-telegram.jpg"
+  },
+  {
+    "id": "fai-2025",
+    "date": "2025-11-15",
+    "endDate": "2025-11-18",
+    "title": {
+      "en": "FAI World Drone Soccer Championship",
+      "uz": "FAI dron futbol bo‘yicha jahon chempionati",
+      "ru": "Чемпионат мира FAI по дрон-футболу"
+    },
+    "text": {
+      "en": "In Shanghai our team reached the round of 16 in Class 20, where 28 teams took part, and played in the group stage of Class 40.",
+      "uz": "Shanxayda jamoamiz 28 jamoa qatnashgan Class 20 da 1/8 finalga chiqdi, Class 40 da guruh bosqichida o‘ynadi.",
+      "ru": "В Шанхае наша команда вышла в 1/8 финала в Class 20, где участвовали 28 команд, и играла в групповом этапе Class 40."
+    },
+    "link": "https://www.youtube.com/watch?v=dAIhdSUbXBE&t=1780s",
+    "image": "/hero/hero-2.jpg"
+  },
+  {
+    "id": "fida-2025",
+    "date": "2025-09-25",
+    "endDate": "2025-09-28",
+    "title": {
+      "en": "FIDA World Cup",
+      "uz": "FIDA World Cup",
+      "ru": "FIDA World Cup"
+    },
+    "text": {
+      "en": "In Jeonju, South Korea, our team finished in the TOP-8 in Class 40: quarter-final among 14 national teams.",
+      "uz": "Janubiy Koreyaning Jeonju shahrida jamoamiz Class 40 da TOP-8 ga kirdi: 14 terma jamoa orasida chorak final.",
+      "ru": "В Чонджу, Южная Корея, наша команда вошла в TOP-8 в Class 40: четвертьфинал среди 14 сборных."
+    },
+    "link": "https://dronesoccer.org/worldcup/teams/uzbekistan",
+    "image": "/hero/hero-6.jpg"
+  }
+]

@@ -379,3 +379,16 @@ test("the partners' logos fill wide screens, always move and never show a scroll
   assert.doesNotMatch(css, /\.partners\s*\{[^}]*overflow(-x)?:\s*auto/);
   assert.doesNotMatch(css, /\.partners-track\s*\{[^}]*animation:\s*none/);
 });
+
+test("each partner's logo opens that partner's own site in a new tab", async () => {
+  const bar = (await html("/")).match(/<section[^>]*data-partners[\s\S]*?<\/section>/)[0];
+  const lists = bar.match(/<ul[\s\S]*?<\/ul>/g);
+  const links = (list) => [...list.matchAll(/<a [^>]*>/g)].map(([a]) => a);
+  const hosts = ["uzrobotics.org", "turin.uz", "yoshlar.gov.uz", "dronesoccer.org", "www.fai.org"];
+  for (const list of lists) {
+    assert.deepEqual(links(list).map((a) => new URL(a.match(/href="([^"]+)"/)[1]).host), hosts);
+    links(list).forEach((a) => assert.match(a, /target="_blank"/) || assert.match(a, /rel="[^"]*noopener/));
+  }
+  links(lists[0]).forEach((a) => assert.doesNotMatch(a, /tabindex/i));
+  lists.slice(1).forEach((list) => links(list).forEach((a) => assert.match(a, /tabindex="-1"/i, "copies are skipped by the keyboard")));
+});

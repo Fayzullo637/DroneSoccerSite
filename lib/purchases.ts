@@ -1,5 +1,5 @@
 import { stripDangerousKeys } from "./fileRateLimit";
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const FILE = dataPath("purchases.json");
 
@@ -14,12 +14,7 @@ export interface Purchase {
 }
 
 async function getPurchases(): Promise<Purchase[]> {
-  try {
-    const data = await readData(FILE);
-    return stripDangerousKeys(JSON.parse(data)) as Purchase[];
-  } catch {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(FILE, [])) as Purchase[];
 }
 
 async function savePurchases(purchases: Purchase[]) {

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
-import fs from "fs/promises";
+import { mailConfigured, sendMail } from "@/lib/mail";
+import sharp from "sharp";
 import path from "path";
 import { checkRateLimit, stripDangerousKeys } from "@/lib/fileRateLimit";
 import { createUser, generatePassword, getUserByEmail } from "@/lib/users";
 import { createVerifyToken } from "@/lib/verifyTokens";
-import { dataPath, readData, writeData, withLock } from "@/lib/store";
+import { dataPath, readJson, writeData, writeFile, withLock } from "@/lib/store";
 
 const DATA_FILE = dataPath("applications.json");
 
@@ -30,12 +30,7 @@ interface Application {
 type ApplicationField = Exclude<keyof Application, "id" | "submittedAt" | "passportPhoto">;
 
 async function getApplications(): Promise<Application[]> {
-  try {
-    const data = await readData(DATA_FILE);
-    return stripDangerousKeys(JSON.parse(data)) as Application[];
-  } catch {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(DATA_FILE, [])) as Application[];
 }
 
 async function saveApplications(applications: Application[]) {
@@ -140,6 +135,21 @@ function escapeHtml(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+/** Phone photos are several MB; keep them readable but small. */
+async function shrinkPhoto(file: File): Promise<{ data: Buffer; ext: string }> {
+  const original = Buffer.from(await file.arrayBuffer());
+  try {
+    const data = await sharp(original)
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+    return { data, ext: "jpg" };
+  } catch {
+    return { data: original, ext: file.type.split("/")[1].replace("jpeg", "jpg") };
+  }
 }
 
 export async function POST(request: Request) {
@@ -256,6 +266,7 @@ export async function POST(request: Request) {
       );
     }
 
+    const photo = await shrinkPhoto(passportPhotoFile);
     const submittedAt = new Date().toISOString();
 
     const newApplication = await withLock(DATA_FILE, async () => {
@@ -271,11 +282,8 @@ export async function POST(request: Request) {
       // Save passport photo
       let passportPhotoFilename = "";
       if (passportPhotoFile) {
-        await fs.mkdir(PASSPORT_PHOTOS_DIR, { recursive: true });
-        const ext = passportPhotoFile.type === 'image/png' ? '.png' : passportPhotoFile.type === 'image/webp' ? '.webp' : '.jpg';
-        passportPhotoFilename = `${appId}_${Date.now()}${ext}`;
-        const buffer = Buffer.from(await passportPhotoFile.arrayBuffer());
-        await fs.writeFile(path.join(PASSPORT_PHOTOS_DIR, passportPhotoFilename), buffer);
+        passportPhotoFilename = `${appId}_${Date.now()}.${photo.ext}`;
+        await writeFile(path.join(PASSPORT_PHOTOS_DIR, passportPhotoFilename), photo.data);
       }
 
       const application: Application = {
@@ -313,70 +321,61 @@ export async function POST(request: Request) {
     }
 
     // Send email notification
-    const smtpEmail = process.env.SMTP_EMAIL;
-    const smtpPassword = process.env.SMTP_PASSWORD;
     const notificationEmail = process.env.NOTIFICATION_EMAIL;
 
-    if (!smtpEmail || !smtpPassword || !notificationEmail) {
-      console.error("SMTP environment variables not configured");
+    if (!mailConfigured() || !notificationEmail) {
+      console.error("Mail environment variables not configured");
       return NextResponse.json(
         { success: true, message: "Application saved but email notification could not be sent" },
         { status: 201 }
       );
     }
 
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false,
-      requireTLS: true,
-      auth: {
-        user: smtpEmail,
-        pass: smtpPassword,
-      },
-    });
-
+    // The application is already saved: a mail problem is ours, not the applicant's.
     // Notify admin
-    await transporter.sendMail({
-      from: `"DroneSoccer Applications" <${smtpEmail}>`,
+    await sendMail({
+      fromName: "DroneSoccer Applications",
       to: notificationEmail,
       subject: `New Application: ${body.firstName} ${body.lastName} - ${courseLabels[body.course] || body.course}`,
       html: buildEmailHtml(body, new Date(submittedAt).toLocaleString("en-US", {
         dateStyle: "full",
         timeStyle: "short",
       })),
-    });
+    }).catch((error) => console.error("Application saved, but the owner was not mailed:", error));
 
     // Send login credentials + verification link to the student
     if (studentPassword) {
-      const siteUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-      const verifyToken = await createVerifyToken(body.email);
-      const verifyUrl = `${siteUrl}/api/auth/verify-email?token=${verifyToken}`;
-      await transporter.sendMail({
-        from: `"DroneSoccer" <${smtpEmail}>`,
-        to: body.email,
-        subject: "Your DroneSoccer account has been created",
-        html: `
-          <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
-            <div style="background:linear-gradient(135deg,#0066CC,#DC143C);padding:30px;text-align:center;">
-              <h1 style="color:#fff;margin:0;">Welcome to DroneSoccer!</h1>
-            </div>
-            <div style="padding:30px;">
-              <p>Hi ${escapeHtml(body.firstName)},</p>
-              <p>Your application has been received and your account is ready.</p>
-              <div style="background:#f4f4f4;padding:20px;border-radius:8px;margin:20px 0;">
-                <p style="margin:0;"><strong>Email:</strong> ${escapeHtml(body.email)}</p>
-                <p style="margin:8px 0 0;"><strong>Password:</strong> ${escapeHtml(studentPassword)}</p>
+      try {
+        const siteUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+        const verifyToken = await createVerifyToken(body.email);
+        const verifyUrl = `${siteUrl}/api/auth/verify-email?token=${verifyToken}`;
+        await sendMail({
+          to: body.email,
+          subject: "Your DroneSoccer account has been created",
+          html: `
+            <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+              <div style="background:linear-gradient(135deg,#0066CC,#DC143C);padding:30px;text-align:center;">
+                <h1 style="color:#fff;margin:0;">Welcome to DroneSoccer!</h1>
               </div>
-              <p style="text-align:center;margin:24px 0;">
-                <a href="${verifyUrl}" style="background:#0066CC;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold;">
-                  Confirm Email & Log In
-                </a>
-              </p>
-              <p style="color:#999;font-size:12px;">Please change your password after first login. If you didn't apply, ignore this email.</p>
-            </div>
-          </div>`,
-      });
+              <div style="padding:30px;">
+                <p>Hi ${escapeHtml(body.firstName)},</p>
+                <p>Your application has been received and your account is ready.</p>
+                <div style="background:#f4f4f4;padding:20px;border-radius:8px;margin:20px 0;">
+                  <p style="margin:0;"><strong>Email:</strong> ${escapeHtml(body.email)}</p>
+                  <p style="margin:8px 0 0;"><strong>Password:</strong> ${escapeHtml(studentPassword)}</p>
+                </div>
+                <p style="text-align:center;margin:24px 0;">
+                  <a href="${verifyUrl}" style="background:#0066CC;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold;">
+                    Confirm Email & Log In
+                  </a>
+                </p>
+                <p style="color:#999;font-size:12px;">Please change your password after first login. If you didn't apply, ignore this email.</p>
+              </div>
+            </div>`,
+        });
+      } catch (error) {
+        console.error("Application saved, but the student was not mailed:", error);
+      }
     }
 
     return NextResponse.json(

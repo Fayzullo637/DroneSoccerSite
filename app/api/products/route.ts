@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { stripDangerousKeys } from "@/lib/fileRateLimit";
-import { dataPath, readData, writeData } from "@/lib/store";
+import { dataPath, readJson, writeData } from "@/lib/store";
 
 function validateProduct(data: unknown): { valid: boolean; error?: string } {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -39,12 +39,7 @@ function sanitizeProduct(data: Record<string, unknown>, existingId?: string) {
 const DATA_FILE = dataPath("products.json");
 
 async function getProducts() {
-  try {
-    const data = await readData(DATA_FILE);
-    return stripDangerousKeys(JSON.parse(data)) as any[];
-  } catch (error) {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(DATA_FILE, [])) as any[];
 }
 
 async function saveProducts(products: any[]) {

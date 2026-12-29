@@ -4,15 +4,14 @@ import { authOptions } from "../../auth/[...nextauth]/route";
 import { getUsers, getUserById } from "@/lib/users";
 import { getUserPurchases, recordPurchase, removePurchase } from "@/lib/purchases";
 import { createNotification } from "@/lib/notifications";
-import nodemailer from "nodemailer";
-import { dataPath, readData } from "@/lib/store";
+import { mailConfigured, sendMail } from "@/lib/mail";
+import { dataPath, readJson } from "@/lib/store";
 
 const COURSES_FILE = dataPath("courses.json");
 
 async function getCourseTitle(courseId: string): Promise<string> {
   try {
-    const data = await readData(COURSES_FILE);
-    const courses = JSON.parse(data);
+    const courses = await readJson<any[]>(COURSES_FILE, []);
     return courses.find((c: any) => c.id === courseId)?.title ?? `Course #${courseId}`;
   } catch {
     return `Course #${courseId}`;
@@ -92,20 +91,9 @@ async function sendCourseAccessEmail(
   courseId: string,
   siteUrl: string
 ) {
-  const smtpEmail = process.env.SMTP_EMAIL;
-  const smtpPassword = process.env.SMTP_PASSWORD;
-  if (!smtpEmail || !smtpPassword) return;
+  if (!mailConfigured()) return;
 
-  const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    auth: { user: smtpEmail, pass: smtpPassword },
-  });
-
-  await transporter.sendMail({
-    from: `"DroneSoccer" <${smtpEmail}>`,
+  await sendMail({
     to: email,
     subject: `You now have access to "${courseTitle}"`,
     html: `

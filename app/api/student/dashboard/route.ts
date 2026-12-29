@@ -4,7 +4,7 @@ import { authOptions } from "../../auth/[...nextauth]/route";
 import { getUserPurchases } from "@/lib/purchases";
 import { getLessonsByCourse } from "@/lib/courses";
 import { getCourseProgress } from "@/lib/progress";
-import { dataPath, readData } from "@/lib/store";
+import { dataPath, readJson } from "@/lib/store";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -14,7 +14,7 @@ export async function GET() {
 
   const [purchases, coursesRaw] = await Promise.all([
     getUserPurchases(userId),
-    readData(dataPath("courses.json")).then(JSON.parse).catch(() => []),
+    readJson(dataPath("courses.json"), []),
   ]);
 
   const courseData = await Promise.all(

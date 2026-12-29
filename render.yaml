@@ -1,40 +1,29 @@
+# Free setup: Render Free (no card) + Neon Postgres for data + Brevo for mail.
+# A Free instance sleeps after 15 idle minutes, so an uptime monitor must open
+# /api/health every 5 minutes. See "Deployment" in README.md.
 services:
   - type: web
     name: dronesoccer-site
     runtime: node
-    # Free instances sleep after 15 idle minutes and cannot have a disk,
-    # so an always-on site with saved data needs at least "starter".
-    plan: starter
+    plan: free
+    region: frankfurt # keep the Neon database in Frankfurt too
     buildCommand: npm ci && npm run build
     # The site must know its own address (login, links in emails). Render provides it;
     # once a custom domain is connected, set NEXTAUTH_URL to https://<your-domain>.
     startCommand: NEXTAUTH_URL="${NEXTAUTH_URL:-$RENDER_EXTERNAL_URL}" npm start
-    # Render restarts the site automatically when this stops answering 200,
-    # and a new version only goes live after it passes.
+    # A new version only goes live after this answers 200.
     healthCheckPath: /api/health
-    disk:
-      name: dronesoccer-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
-      - key: DATA_DIR
-        value: /var/data
       - key: NEXTAUTH_SECRET
         generateValue: true
       # "sync: false" = typed in the Render dashboard, never stored in this public repo
+      - key: DATABASE_URL
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      - key: SMTP_EMAIL
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
       - key: NOTIFICATION_EMAIL
         sync: false
-      - key: STRIPE_SECRET_KEY
-        sync: false
-      - key: STRIPE_PUBLISHABLE_KEY
-        sync: false
-      - key: STRIPE_WEBHOOK_SECRET
+      - key: BREVO_API_KEY
         sync: false

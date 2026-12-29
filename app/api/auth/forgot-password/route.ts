@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import { mailConfigured, sendMail } from "@/lib/mail";
 import { getUserByEmail } from '@/lib/users';
 import { createResetToken } from '@/lib/resetTokens';
 
@@ -20,23 +20,12 @@ export async function POST(request: Request) {
     const siteUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
     const resetUrl = `${siteUrl}/auth/reset-password?token=${token}`;
 
-    const smtpEmail = process.env.SMTP_EMAIL;
-    const smtpPassword = process.env.SMTP_PASSWORD;
-    if (!smtpEmail || !smtpPassword) {
-      console.error('SMTP not configured');
+    if (!mailConfigured()) {
+      console.error('Mail not configured');
       return NextResponse.json({ success: true });
     }
 
-    const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 587,
-      secure: false,
-      requireTLS: true,
-      auth: { user: smtpEmail, pass: smtpPassword },
-    });
-
-    await transporter.sendMail({
-      from: `"DroneSoccer" <${smtpEmail}>`,
+    await sendMail({
       to: email,
       subject: 'Reset your DroneSoccer password',
       html: `

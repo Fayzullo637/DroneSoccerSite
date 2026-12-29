@@ -1,4 +1,4 @@
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const FILE = dataPath("notifications.json");
 
@@ -13,12 +13,7 @@ export interface Notification {
 }
 
 async function getAll(): Promise<Notification[]> {
-  try {
-    const data = await readData(FILE);
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
+  return await readJson(FILE, []);
 }
 
 async function saveAll(notifications: Notification[]) {

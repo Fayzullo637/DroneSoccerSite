@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 /**
  * Strip prototype-polluting keys (__proto__, constructor, prototype)
@@ -41,8 +41,7 @@ interface RateLimitData {
  */
 async function readRateLimitData(): Promise<RateLimitData> {
   try {
-    const fileContent = await readData(RATE_LIMIT_FILE);
-    const data = JSON.parse(fileContent);
+    const data = await readJson<Partial<RateLimitData>>(RATE_LIMIT_FILE, {});
     return {
       entries: Array.isArray(data.entries) ? data.entries : [],
       lastCleanup: typeof data.lastCleanup === 'number' ? data.lastCleanup : 0,

@@ -6,7 +6,7 @@ import { mkdir, rename, rm } from "fs/promises";
 import { Readable, Transform } from "stream";
 import { pipeline } from "stream/promises";
 import path from "path";
-import { VIDEOS_DIR } from "@/lib/store";
+import { VIDEOS_DIR, canStoreVideos } from "@/lib/store";
 
 const ALLOWED_TYPES = ["video/mp4", "video/webm", "video/ogg"];
 const MAX_SIZE_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB
@@ -19,6 +19,13 @@ export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   if ((session?.user as any)?.role !== "admin") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!canStoreVideos) {
+    return NextResponse.json(
+      { error: "This server cannot store videos. Upload it to YouTube and paste the link instead." },
+      { status: 501 }
+    );
   }
 
   const originalName = new URL(request.url).searchParams.get("name");

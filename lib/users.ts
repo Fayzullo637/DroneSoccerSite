@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "crypto";
 import bcrypt from "bcryptjs";
 import { stripDangerousKeys } from "./fileRateLimit";
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const FILE = dataPath("users.json");
 
@@ -17,12 +17,7 @@ export interface User {
 }
 
 export async function getUsers(): Promise<User[]> {
-  try {
-    const data = await readData(FILE);
-    return stripDangerousKeys(JSON.parse(data)) as User[];
-  } catch {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(FILE, [])) as User[];
 }
 
 async function saveUsers(users: User[]) {

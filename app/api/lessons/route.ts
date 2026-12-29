@@ -4,7 +4,7 @@ import { authOptions } from "../auth/[...nextauth]/route";
 import { getLessonsByCourse, createLesson, updateLesson, deleteLesson } from "@/lib/courses";
 import { hasPurchasedCourse, getUserPurchases } from "@/lib/purchases";
 import { getUsers } from "@/lib/users";
-import nodemailer from "nodemailer";
+import { mailConfigured, sendMail } from "@/lib/mail";
 
 // GET /api/lessons?courseId=X
 // - Public: returns lesson metadata (no videoFile)
@@ -59,10 +59,8 @@ export async function POST(request: Request) {
 
     // Notify students who purchased this course
     try {
-      const smtpEmail = process.env.SMTP_EMAIL;
-      const smtpPassword = process.env.SMTP_PASSWORD;
       const siteUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-      if (smtpEmail && smtpPassword) {
+      if (mailConfigured()) {
         const allUsers = await getUsers();
         // Find all users who purchased this course
         const buyerEmails: string[] = [];
@@ -73,13 +71,8 @@ export async function POST(request: Request) {
           }
         }
         if (buyerEmails.length > 0) {
-          const transporter = nodemailer.createTransport({
-            host: "smtp.gmail.com", port: 587, secure: false, requireTLS: true,
-            auth: { user: smtpEmail, pass: smtpPassword },
-          });
           await Promise.all(buyerEmails.map(email =>
-            transporter.sendMail({
-              from: `"DroneSoccer" <${smtpEmail}>`,
+            sendMail({
               to: email,
               subject: `New lesson added: ${lesson.title}`,
               html: `

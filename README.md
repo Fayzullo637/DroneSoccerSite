@@ -121,22 +121,42 @@ To add actual images:
 
 ## Deployment
 
-The site stores users, applications and purchases as files, so it needs a host with a
-persistent disk. Serverless hosts (Vercel, Netlify) will lose that data.
+### Free (what `render.yaml` sets up)
 
-`render.yaml` describes everything for Render: an always-on instance, a 1 GB disk mounted at
-`/var/data`, and a health check at `/api/health`.
+| Part | Service | Free limit |
+|---|---|---|
+| Site | Render, plan Free | 750 hours a month: enough for one always-on site |
+| Data | Neon Postgres | 1 GB, 100 compute-hours a month |
+| Mail | Brevo | 300 mails a day |
+| Keep-awake | UptimeRobot | a check every 5 minutes |
 
-1. In Render choose **New → Blueprint** and select this repository.
-2. Fill in the values it asks for:
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` – admin login. Use a long, unique password.
-   - `SMTP_EMAIL`, `SMTP_PASSWORD` (Gmail app password), `NOTIFICATION_EMAIL` – without these,
-     applications are saved but students never receive their login password.
-   - `STRIPE_*` – optional; without them checkout shows "contact us".
-3. Custom domain: add it under **Settings → Custom Domains**, then add the
-   environment variable `NEXTAUTH_URL=https://<your-domain>`. Until then the Render address is used.
+1. **Neon**: create a project in Frankfurt and copy its connection string.
+2. **Brevo**: confirm the sender address, then create an API key (SMTP & API → API Keys).
+3. **Render**: New → Blueprint → this repository, and fill in:
+   - `DATABASE_URL` – the Neon connection string
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` – admin login; use a long, unique password
+   - `NOTIFICATION_EMAIL` – receives applications and is the sender confirmed in Brevo
+     (set `MAIL_FROM` as well if the sender is a different address)
+   - `BREVO_API_KEY` – without it students never receive their login password
+4. **UptimeRobot**: add an HTTP monitor for `https://<site>/api/health`, every 5 minutes.
+   Point it at `/api/health` only: that page does not wake the database, so the free
+   compute hours last the whole month.
 
-`DEMO_CHECKOUT=true` gives any logged-in user courses without payment. Never set it in production.
+Render may restart a Free instance at any time (about a minute offline); data is safe in Neon.
+Videos cannot be uploaded in this setup: use YouTube links.
+
+### Paid, without the limits
+
+Change `plan` to `starter`. To keep data on a Render disk instead of Neon, add a disk, set
+`DATA_DIR` to its mount path and remove `DATABASE_URL`.
+
+### Other settings
+
+- Custom domain: add it under **Settings → Custom Domains**, then add the environment variable
+  `NEXTAUTH_URL=https://<your-domain>`. Until then the Render address is used.
+- Card payments: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Without them checkout shows "contact us".
+- Gmail instead of Brevo (paid hosts only): `SMTP_EMAIL`, `SMTP_PASSWORD` (app password).
+- `DEMO_CHECKOUT=true` gives any logged-in user courses without payment. Never set it in production.
 
 ### Tests
 

@@ -1,5 +1,5 @@
 import { stripDangerousKeys } from "./fileRateLimit";
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const FILE = dataPath("progress.json");
 
@@ -15,12 +15,7 @@ export interface ProgressEntry {
 }
 
 async function getAllProgress(): Promise<ProgressEntry[]> {
-  try {
-    const data = await readData(FILE);
-    return stripDangerousKeys(JSON.parse(data)) as ProgressEntry[];
-  } catch {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(FILE, [])) as ProgressEntry[];
 }
 
 async function saveProgress(entries: ProgressEntry[]) {

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const FILE = dataPath('verify-tokens.json');
 
@@ -10,11 +10,7 @@ interface VerifyToken {
 }
 
 async function getTokens(): Promise<VerifyToken[]> {
-  try {
-    return JSON.parse(await readData(FILE));
-  } catch {
-    return [];
-  }
+  return readJson(FILE, []);
 }
 
 async function saveTokens(tokens: VerifyToken[]) {

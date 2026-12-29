@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { access, constants, mkdir } from "fs/promises";
-import { DATA_DIR } from "@/lib/store";
+import { checkStorage } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -9,10 +8,9 @@ export async function GET() {
   const problems: string[] = [];
   if (!process.env.NEXTAUTH_SECRET) problems.push("NEXTAUTH_SECRET is not set");
   try {
-    await mkdir(DATA_DIR, { recursive: true });
-    await access(DATA_DIR, constants.R_OK | constants.W_OK);
-  } catch {
-    problems.push("data directory is not writable");
+    await checkStorage();
+  } catch (error) {
+    problems.push(`storage is not usable (${error instanceof Error ? error.message : error})`);
   }
   if (problems.length) {
     console.error("Health check failed:", problems.join("; "));

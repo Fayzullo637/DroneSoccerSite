@@ -1,5 +1,5 @@
 import { stripDangerousKeys } from "./fileRateLimit";
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const COURSES_FILE = dataPath("courses.json");
 const LESSONS_FILE = dataPath("lessons.json");
@@ -35,12 +35,7 @@ export interface IntroVideo {
 // ── Courses ──────────────────────────────────────────────────────────────────
 
 export async function getCourses(): Promise<Course[]> {
-  try {
-    const data = await readData(COURSES_FILE);
-    return stripDangerousKeys(JSON.parse(data)) as Course[];
-  } catch {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(COURSES_FILE, [])) as Course[];
 }
 
 async function saveCourses(courses: Course[]) {
@@ -87,12 +82,7 @@ export async function deleteCourse(id: string): Promise<boolean> {
 // ── Lessons ───────────────────────────────────────────────────────────────────
 
 export async function getLessons(): Promise<Lesson[]> {
-  try {
-    const data = await readData(LESSONS_FILE);
-    return stripDangerousKeys(JSON.parse(data)) as Lesson[];
-  } catch {
-    return [];
-  }
+  return stripDangerousKeys(await readJson(LESSONS_FILE, [])) as Lesson[];
 }
 
 async function saveLessons(lessons: Lesson[]) {
@@ -146,12 +136,7 @@ export async function deleteLesson(id: string): Promise<boolean> {
 // ── Intro Video ───────────────────────────────────────────────────────────────
 
 export async function getIntroVideo(): Promise<IntroVideo> {
-  try {
-    const data = await readData(INTRO_FILE);
-    return JSON.parse(data) as IntroVideo;
-  } catch {
-    return { videoFile: null, duration: 120 };
-  }
+  return await readJson(INTRO_FILE, { videoFile: null, duration: 120 }) as IntroVideo;
 }
 
 export async function saveIntroVideo(data: IntroVideo) {

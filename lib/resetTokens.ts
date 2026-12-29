@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { dataPath, readData, writeData, withLock } from "./store";
+import { dataPath, readJson, writeData, withLock } from "./store";
 
 const FILE = dataPath('reset-tokens.json');
 const TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -11,12 +11,7 @@ interface ResetToken {
 }
 
 async function getTokens(): Promise<ResetToken[]> {
-  try {
-    const data = await readData(FILE);
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
+  return await readJson(FILE, []);
 }
 
 async function saveTokens(tokens: ResetToken[]) {

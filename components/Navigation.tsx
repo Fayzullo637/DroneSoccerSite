@@ -87,9 +87,9 @@ export default function Navigation() {
   ];
 
   return (
-    <>
-      {/* Основная навигация */}
-      <nav className={`fixed w-full top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-white/95 backdrop-blur-sm shadow-md'
+    // Takes no room in the page: it lies over the first 5rem, below the partners' logos, and sticks to the top on scroll
+    <div className="sticky top-0 z-50 h-20 -mb-20">
+      <nav className={`w-full transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-white/95 backdrop-blur-sm shadow-md'
         }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
@@ -243,7 +243,7 @@ export default function Navigation() {
         </div>
 
         {/* Mobile Navigation Menu */}
-        <div className={`xl:hidden transition-all duration-300 ${isMobileMenuOpen ? 'max-h-[calc(100vh-5rem)] overflow-y-auto opacity-100' : 'max-h-0 overflow-hidden invisible opacity-0'
+        <div className={`xl:hidden transition-all duration-300 ${isMobileMenuOpen ? 'max-h-[calc(100dvh-10rem)] overflow-y-auto opacity-100' : 'max-h-0 overflow-hidden invisible opacity-0'
           }`}>
           <div className="px-4 py-4 bg-white border-t border-gray-200 space-y-2">
             {navLinks.map((link) => (
@@ -321,6 +321,6 @@ export default function Navigation() {
           </div>
         </div>
       </nav>
-    </>
+    </div>
   );
 }

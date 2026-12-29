@@ -170,3 +170,14 @@
   .font-orbitron.text-3xl { font-size: 1.5rem; line-height: 1.25; }
   h1, h2, h3 { overflow-wrap: break-word; }
 }
+
+/* The partners' logos move without a break; they stop under the mouse and for people who switched motion off */
+.partners { overflow: hidden; }
+.partners-track { display: flex; width: max-content; animation: partners 40s linear infinite; }
+.partners:hover .partners-track { animation-play-state: paused; }
+@keyframes partners { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .partners { overflow-x: auto; }
+  .partners-track { animation: none; }
+  .partners-track > [aria-hidden] { display: none; }
+}

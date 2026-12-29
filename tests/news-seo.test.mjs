@@ -330,3 +330,40 @@ test("Class 40, Class 20 and racing are shown with photos, not coloured boxes", 
     assert.doesNotMatch(section, /bg-gradient/, id);
   }
 });
+
+test("the partners' logos run at the top of the public pages", async () => {
+  const names = ["Robototexnika va muhandislik assotsiatsiyasi", "Turin Polytechnic University in Tashkent",
+    "Yoshlar ishlari agentligi", "FIDA", "FAI"];
+  for (const page of [...MAIN_PAGES, "/competitions/class-40"]) {
+    const content = await html(page);
+    const bar = content.match(/<section[^>]*data-partners[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.ok(content.indexOf("data-partners") < content.indexOf("<nav"), `${page}: above the menu`);
+    const [real, copy] = bar.match(/<ul[\s\S]*?<\/ul>/g) ?? [];
+    names.forEach((name) => assert.ok(real?.includes(`alt="${name}`), `${page}: ${name}`));
+    assert.match(copy ?? "", /^<ul[^>]*aria-hidden="true"/, `${page}: the copy is hidden from screen readers`);
+    assert.equal(real.match(/<img/g).length, copy.match(/<img/g).length);
+    for (const [, src] of real.matchAll(/src="([^"]+)"/g)) {
+      const res = await fetch(URL_ + src);
+      assert.equal(res.status, 200, src);
+      assert.match(res.headers.get("content-type"), /^image\//, src);
+    }
+  }
+  assert.ok(!(await html("/auth/login")).includes("data-partners"));
+});
+
+test("the 2026 title says how many countries played and who came second", async () => {
+  for (const page of ["/about-team", "/competitions"]) {
+    assert.ok(visible(await html(page)).includes("10 countries, 2nd place: China"), page);
+    assert.ok(visible(await html(page, "uz")).includes("10 ta davlat, 2-o‘rin: Xitoy"), `${page} uz`);
+    assert.ok(visible(await html(page, "ru")).includes("10 стран, 2-е место: Китай"), `${page} ru`);
+  }
+});
+
+test("the site says how many people the team has taught", async () => {
+  for (const page of ["/", "/about-team"]) {
+    for (const [lang, students, military] of [["en", "2,000", "military"], ["uz", "2000", "harbiy"], ["ru", "2000", "военн"]]) {
+      const content = visible(await html(page, lang));
+      assert.ok(content.includes(students) && content.includes(military), `${page} ${lang}`);
+    }
+  }
+});

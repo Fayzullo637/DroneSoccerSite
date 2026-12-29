@@ -11,7 +11,7 @@ export default async function Competitions() {
     {
       place: t("1st place"),
       event: t("Drone soccer competition of the Shanghai Cooperation Organisation member states"),
-      details: t("Tashkent, 30 April 2026"),
+      details: `${t("Tashkent, 30 April 2026")}. ${t("10 countries, 2nd place: China")}`,
     },
     {
       place: 'TOP-8',

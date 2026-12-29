@@ -16,7 +16,7 @@ export default async function AboutTeam() {
     { name: 'Jasurbek Matboboyev', photo: 'jasurbek-matboboyev', role: t("Drone pilot") },
   ];
   const achievements = [
-    { place: t("1st place"), image: '/photos/first-place.jpg', position: '30% 40%', text: t("Drone soccer competition of the Shanghai Cooperation Organisation member states, Tashkent, 30 April 2026") },
+    { place: t("1st place"), image: '/photos/first-place.jpg', position: '30% 40%', text: t("Drone soccer competition of the Shanghai Cooperation Organisation member states, Tashkent, 30 April 2026") + ". " + t("10 countries, 2nd place: China") },
     { place: 'TOP-8', image: '/photos/jeonju-teams.jpg', position: '50% 45%', text: t("FIDA World Cup, Jeonju 2025, Class 40: quarter-final among 14 national teams") },
     { place: t("Round of 16"), image: '/photos/shanghai-uzb.jpg', position: '60% 30%', text: t("FAI World Drone Soccer Championship, Shanghai 2025, Class 20: 28 teams took part") },
   ];
@@ -92,6 +92,9 @@ export default async function AboutTeam() {
       <PhotoSplit title={t("Our Team Mission")} image="/photos/jeonju-airport.jpg" position="40% 60%">
         <p className="text-xl md:text-2xl leading-relaxed mb-6">
           {t("The team was founded in 2024 by Umid Atoyev. In 2025 we represented Uzbekistan at the FIDA World Cup and at the FAI World Drone Soccer Championship.")}
+        </p>
+        <p className="text-lg text-blue-100 leading-relaxed mb-6">
+          {t("We have taught more than 2,000 students and about 60 military teachers and specialists.")}
         </p>
         <p className="text-lg text-blue-100 leading-relaxed">
           {t("We believe in pushing the boundaries of what's possible in drone sports, constantly improving our skills, and sharing our knowledge with aspiring pilots around the world. Together, we're not just a team - we're a family united by our passion for drone soccer.")}

@@ -8,6 +8,11 @@ export default async function TeamPath() {
     { value: 'TOP-8', text: t("FIDA World Cup, Jeonju 2025, Class 40"), bar: 'w-[68%] bg-[#2364EB]' },
     { value: t("1st place"), text: t("Shanghai Cooperation Organisation countries, Tashkent 2026"), bar: 'w-full bg-[#E30F13]' },
   ];
+  const facts = [
+    { value: t("2,000+"), text: t("Students we have taught") },
+    { value: '≈60', text: t("Teachers and specialists from the military we have trained") },
+    { value: '30+', text: t("Countries play it, according to FIDA") },
+  ];
 
   return (
     <section className="relative bg-[#081B45] text-white overflow-hidden lg:grid lg:grid-cols-2">
@@ -25,10 +30,14 @@ export default async function TeamPath() {
           ))}
         </ol>
 
-        <p className="mt-12 text-lg text-blue-100">
-          <span className="font-orbitron text-3xl font-bold text-white mr-3">30+</span>
-          {t("Countries play it, according to FIDA")}
-        </p>
+        <dl className="mt-12 grid sm:grid-cols-3 gap-x-8 gap-y-6">
+          {facts.map((fact) => (
+            <div key={fact.value} className="flex flex-col">
+              <dt className="order-2 text-blue-100">{fact.text}</dt>
+              <dd className="font-orbitron text-3xl font-bold whitespace-nowrap">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <div className="relative h-80 sm:h-[28rem] lg:h-auto">

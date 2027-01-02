@@ -13,10 +13,11 @@ export default async function AboutTeam() {
     { name: 'Ibrohim Anvarov', photo: 'ibrohim-anvarov', role: t("Manager") },
     { name: 'Umid Tojimahammatov', photo: 'umid-tojimahammatov', role: t("Drone pilot") },
     { name: 'Elyor Maksudov', photo: 'elyor-maksudov', role: t("Drone pilot") },
-    { name: 'Amir', photo: 'amir', role: t("Drone pilot") },
+    { name: 'Amir Gofurov', photo: 'amir', role: t("Drone pilot") },
     { name: 'Stanislav Smirnov', photo: 'stanislav-smirnov', role: t("Drone pilot") },
     { name: 'Jasurbek Matboboyev', photo: 'jasurbek-matboboyev', role: t("Drone pilot") },
     { name: 'Saidalo Saidbaxramov', photo: 'saidalo-saidbaxramov', role: t("Drone pilot") },
+    { name: 'Fayzullo Lutfullayev', photo: 'fayzullo-lutfullayev', role: t("Drone pilot") },
   ];
   const achievements = [
     { place: t("1st place"), image: '/photos/first-place.jpg', position: '30% 40%', text: t("Drone soccer competition of the Shanghai Cooperation Organisation member states, Tashkent, 30 April 2026") + ". " + t("10 countries, 2nd place: China") },

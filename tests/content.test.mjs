@@ -280,7 +280,16 @@ test("the team cards stand in the owner's order", async () => {
   const page = await (await fetch(`${URL_}/about-team`)).text();
   const names = [...page.matchAll(/<img[^>]*src="\/team\/[\w-]+\.webp"[^>]*>/g)].map((m) => m[0].match(/alt="([^"]+)"/)[1]);
   assert.deepEqual(names, ["Umid Atoyev", "Kamron Ilyosov", "Ibrohim Anvarov", "Umid Tojimahammatov", "Elyor Maksudov",
-    "Amir", "Stanislav Smirnov", "Jasurbek Matboboyev", "Saidalo Saidbaxramov"]);
+    "Amir Gofurov", "Stanislav Smirnov", "Jasurbek Matboboyev", "Saidalo Saidbaxramov", "Fayzullo Lutfullayev"]);
+});
+
+test("Fayzullo Lutfullayev is a drone pilot with a light photo", async () => {
+  const page = await (await fetch(`${URL_}/about-team`)).text();
+  const card = page.slice(page.indexOf('alt="Fayzullo Lutfullayev"'));
+  assert.match(card.slice(0, card.indexOf("</section>")).replace(/<[^>]+>/g, " "), /Fayzullo Lutfullayev\s+Drone pilot/);
+  const photo = await fetch(`${URL_}/team/fayzullo-lutfullayev.webp`);
+  assert.equal(photo.status, 200);
+  assert.ok((await photo.arrayBuffer()).byteLength < 120_000, "photo is too heavy");
 });
 
 test("the team page shows the team in Jeonju: two photos and a clip that plays", async () => {

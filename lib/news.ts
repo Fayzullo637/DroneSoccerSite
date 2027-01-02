@@ -19,6 +19,8 @@ export interface NewsItem {
   text: Texts;
   link?: string;
   image?: string;
+  /** A video on this site; the picture is shown until it is played */
+  video?: string;
   onHome?: boolean;
 }
 
@@ -101,6 +103,8 @@ export function parseNews(body: unknown): { item: Omit<NewsItem, "id"> } | { err
   if (link && (link.length > 500 || !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(link))) return { error: "The link must start with https://" };
   const image = typeof b.image === "string" ? b.image.trim() : "";
   if (image && (image.length > 500 || !/^(\/[^/\\\s]|https:\/\/[^\s/])[^\s]*$/.test(image))) return { error: "Wrong picture address" };
+  const video = typeof b.video === "string" ? b.video.trim() : "";
+  if (video && (video.length > 500 || !/^\/[^/\\\s]\S*\.mp4$/.test(video))) return { error: "Wrong video address" };
   return {
     item: {
       date: b.date,
@@ -110,6 +114,7 @@ export function parseNews(body: unknown): { item: Omit<NewsItem, "id"> } | { err
       text,
       ...(link ? { link } : {}),
       ...(image ? { image } : {}),
+      ...(video ? { video } : {}),
       ...(b.onHome === true ? { onHome: true } : {}),
     },
   };

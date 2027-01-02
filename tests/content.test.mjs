@@ -114,7 +114,7 @@ test("team page shows the real team and results", async () => {
   says(await text("/about-team"), {
     yes: [
       "Umid Atoyev", "Ibrohim Anvarov", "Umid Tojimahammatov", "Elyor Maksudov", "Stanislav Smirnov",
-      "Saidalo Saidbaxramov", "Jasurbek Matboboyev", "2024",
+      "Saidalo Saidbaxramov", "Jasurbek Matboboyev", "2025",
       "Shanghai Cooperation Organisation", "Tashkent", "TOP-8", "Jeonju", "Round of 16", "Shanghai 2025",
     ],
     no: [
@@ -137,7 +137,7 @@ test("events the owner left out are nowhere", async () => {
 
 test("home page has real facts instead of invented numbers and reviews", async () => {
   says(await text("/"), {
-    yes: ["Uzbekistan", "1st place", "TOP-8", "30+", "2024", "MY5", "TechnoCamp", "ICT Week"],
+    yes: ["Uzbekistan", "1st place", "TOP-8", "30+", "2025", "MY5", "TechnoCamp", "ICT Week"],
     no: [
       "500+", "10K+", "50+", "What Our Students Say", "Alex M.", "Sarah K.", "Daniel T.", "200+",
       "4.8", "95%", "over 200 students",
@@ -238,6 +238,64 @@ test("every team member has a photo that opens and is light", async () => {
     assert.match(res.headers.get("content-type"), /^image\//);
     assert.ok((await res.arrayBuffer()).byteLength < 120_000, `${name}: photo is too heavy`);
   }
+});
+
+test("Amir is on the team page with a light photo and no age", async () => {
+  const page = await (await fetch(`${URL_}/about-team`)).text();
+  const tag = page.match(/<img[^>]*>/g)?.find((t) => /alt="Amir\b/.test(t));
+  assert.ok(tag, "no photo of Amir");
+  const res = await fetch(URL_ + tag.match(/src="([^"]+)"/)[1]);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /^image\//);
+  assert.ok((await res.arrayBuffer()).byteLength < 120_000, "photo is too heavy");
+  assert.doesNotMatch(page, /Junior|years old/i);
+});
+
+test("the team was founded in 2025 by Umid Atoyev and Kamron Ilyosov, in three languages", async () => {
+  const sentence = {
+    en: "The team was founded in 2025 by Umid Atoyev and Kamron Ilyosov.",
+    uz: "Jamoaga 2025-yilda Umid Atoyev va Kamron Ilyosov asos solgan.",
+    ru: "Команду основали Умид Атоев и Камрон Ильёсов в 2025 году.",
+  };
+  for (const [lang, words] of Object.entries(sentence)) {
+    const load = async (page) => (await fetch(URL_ + page, { headers: { cookie: `lang=${lang}` } })).text();
+    const team = await load("/about-team");
+    assert.ok(team.includes(words), lang);
+    for (const page of [team, await load("/")])
+      assert.doesNotMatch(page.replace(/<script[\s\S]*?<\/script>/g, ""), /\b2024\b/, lang);
+  }
+});
+
+test("Kamron Ilyosov is the second card, with a light photo and the role of co-founder", async () => {
+  const page = await (await fetch(`${URL_}/about-team`)).text();
+  const cards = [...page.matchAll(/<img[^>]*src="(\/team\/[\w-]+\.webp)"[^>]*>/g)].map((m) => m[0]);
+  assert.match(cards[1], /alt="Kamron Ilyosov"/);
+  const photo = await fetch(URL_ + cards[1].match(/src="([^"]+)"/)[1]);
+  assert.equal(photo.status, 200);
+  assert.ok((await photo.arrayBuffer()).byteLength < 120_000, "photo is too heavy");
+  says(await text("/about-team"), { yes: ["Co-founder"], no: ["Komron", "Ilyasov"] });
+});
+
+test("the team cards stand in the owner's order", async () => {
+  const page = await (await fetch(`${URL_}/about-team`)).text();
+  const names = [...page.matchAll(/<img[^>]*src="\/team\/[\w-]+\.webp"[^>]*>/g)].map((m) => m[0].match(/alt="([^"]+)"/)[1]);
+  assert.deepEqual(names, ["Umid Atoyev", "Kamron Ilyosov", "Ibrohim Anvarov", "Umid Tojimahammatov", "Elyor Maksudov",
+    "Amir", "Stanislav Smirnov", "Jasurbek Matboboyev", "Saidalo Saidbaxramov"]);
+});
+
+test("the team page shows the team in Jeonju: two photos and a clip that plays", async () => {
+  const page = await (await fetch(`${URL_}/about-team`)).text();
+  for (const src of ["/photos/jeonju-team-balls.jpg", "/photos/jeonju-team-flags.jpg"]) {
+    assert.ok(page.includes(`src="${src}"`), src);
+    const res = await fetch(URL_ + src);
+    assert.equal(res.status, 200, src);
+    assert.ok((await res.arrayBuffer()).byteLength < 400_000, `${src} is too heavy`);
+  }
+  const clip = page.match(/data-video="([^"]+)"/)?.[1];
+  assert.ok(clip, "no clip");
+  const res = await fetch(URL_ + clip, { headers: { range: "bytes=0-99" } });
+  assert.equal(res.status, 206, "phones need the video in parts");
+  assert.match(res.headers.get("content-type"), /video\/mp4/);
 });
 
 test("shop orders go to @atoyevu", async () => {

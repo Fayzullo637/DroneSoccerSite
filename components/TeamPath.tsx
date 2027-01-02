@@ -4,7 +4,7 @@ import { getT } from '@/lib/i18n-server';
 export default async function TeamPath() {
   const t = await getT();
   const steps = [
-    { value: '2024', text: t("The year our team was founded"), bar: 'w-[38%] bg-[#2364EB]' },
+    { value: '2025', text: t("The year our team was founded"), bar: 'w-[38%] bg-[#2364EB]' },
     { value: 'TOP-8', text: t("FIDA World Cup, Jeonju 2025, Class 40"), bar: 'w-[68%] bg-[#2364EB]' },
     { value: t("1st place"), text: t("Shanghai Cooperation Organisation countries, Tashkent 2026"), bar: 'w-full bg-[#E30F13]' },
   ];

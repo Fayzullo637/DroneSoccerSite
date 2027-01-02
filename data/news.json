@@ -1,5 +1,24 @@
 [
   {
+    "id": "kamron-video",
+    "date": "2027-01-02",
+    "monthOnly": true,
+    "onHome": true,
+    "title": {
+      "en": "Kamron Ilyosov: why we develop drone soccer",
+      "uz": "Kamron Ilyosov: dron futbolni nega rivojlantiryapmiz",
+      "ru": "Камрон Ильёсов: зачем мы развиваем дрон-футбол"
+    },
+    "text": {
+      "en": "Our co-founder tells how the team visits schools in Tashkent, Fergana, Bukhara and other regions and teaches students to assemble, program and fly drones. We have trained more than 2,000 students in 30 schools.",
+      "uz": "Hammuassisimiz jamoa Toshkent, Farg‘ona, Buxoro va boshqa viloyatlardagi maktablarga borib, o‘quvchilarga dron yig‘ish, dasturlash va uchirishni qanday o‘rgatayotganini aytib beradi. 30 ta maktabda 2000 dan ortiq o‘quvchini o‘qitdik.",
+      "ru": "Наш сооснователь рассказывает, как команда приезжает в школы Ташкента, Ферганы, Бухары и других регионов и учит ребят собирать, программировать и пилотировать дроны. Мы обучили более 2000 учеников в 30 школах."
+    },
+    "link": "https://dronesoccer.uz/about-team",
+    "image": "/news-images/2027-01-kamron.jpg",
+    "video": "/news-images/2027-01-kamron.mp4"
+  },
+  {
     "id": "turin",
     "date": "2026-12-15",
     "monthOnly": true,
@@ -217,6 +236,6 @@
       "ru": "В Чонджу, Южная Корея, наша команда вошла в TOP-8 в Class 40: четвертьфинал среди 14 сборных."
     },
     "link": "https://dronesoccer.org/worldcup/teams/uzbekistan",
-    "image": "/hero/hero-6.jpg"
+    "image": "/photos/jeonju-team-flags.jpg"
   }
 ]

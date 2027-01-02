@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ClickVideo from '@/components/ClickVideo';
 import HeroCarousel from '@/components/HeroCarousel';
 import OurProjects from '@/components/OurProjects';
 import TeamPath from '@/components/TeamPath';
@@ -11,6 +12,7 @@ export default async function Home() {
   const t = await getT();
   const { locale } = await getI18n();
   const news = (await getNews()).filter((item) => item.onHome);
+  const videoNews = news.find((item) => item.video && item.image);
   const paths = [
     {
       title: t("Learn"), image: '/photos/jeonju-build.jpg', position: '60% 40%',
@@ -25,7 +27,7 @@ export default async function Home() {
       cut: 'lg:[clip-path:polygon(12%_0,100%_0,88%_100%,0_100%)]',
     },
     {
-      title: t("Connect"), image: '/photos/jeonju-teams.jpg', position: '55% 40%',
+      title: t("Connect"), image: '/photos/jeonju-kamron-flag.jpg', position: '50% 12%',
       text: t("Join a vibrant community of passionate drone pilots and enthusiasts from around the world."),
       href: '/about-team', link: t("Meet the Team"),
       cut: 'lg:[clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)]',
@@ -68,8 +70,27 @@ export default async function Home() {
             <p className="section-subheading">{t("Where you could see drone soccer in 2026")}</p>
           </div>
 
+          {videoNews?.video && videoNews.image && (
+            <article className="mb-6 bg-[#081B45] text-white rounded-2xl overflow-hidden md:flex md:items-center">
+              <ClickVideo
+                src={videoNews.video}
+                poster={videoNews.image}
+                title={inLanguage(videoNews.title, locale)}
+                className="w-full md:w-80 aspect-[9/16] flex-shrink-0"
+              />
+              <div className="p-6 sm:p-10 lg:p-16">
+                <p className="text-blue-200 font-semibold mb-3">{newsDate(videoNews, locale)}</p>
+                <h3 className="font-orbitron text-2xl sm:text-3xl lg:text-4xl font-bold mb-5 text-balance">{inLanguage(videoNews.title, locale)}</h3>
+                <p className="text-lg text-blue-50 leading-relaxed max-w-2xl">{inLanguage(videoNews.text, locale)}</p>
+                <Link href="/about-team" className="inline-block mt-6 font-bold text-lg underline underline-offset-4 decoration-2 decoration-[#E30F13] hover:decoration-white">
+                  {t("Meet the Team")}
+                </Link>
+              </div>
+            </article>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {news.map((item) => (
+            {news.filter((item) => item !== videoNews).map((item) => (
               <div key={item.id} className="bg-gray-50 rounded-2xl border border-gray-100 flex flex-col overflow-hidden">
                 {item.image && (
                   <img src={item.image} alt={inLanguage(item.title, locale)} loading="lazy" className="w-full aspect-[4/3] object-cover" />

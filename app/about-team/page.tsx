@@ -1,3 +1,4 @@
+import ClickVideo from '@/components/ClickVideo';
 import { CallToAction, PageHero, PhotoSplit, SectionHead } from '@/components/PageBlocks';
 import { getT } from '@/lib/i18n-server';
 import { pageTitle } from '@/lib/page-title';
@@ -8,12 +9,14 @@ export default async function AboutTeam() {
   const t = await getT();
   const teamMembers = [
     { name: 'Umid Atoyev', photo: 'umid-atoyev', role: t("Founder") },
+    { name: 'Kamron Ilyosov', photo: 'kamron-ilyosov', role: t("Co-founder") },
     { name: 'Ibrohim Anvarov', photo: 'ibrohim-anvarov', role: t("Manager") },
     { name: 'Umid Tojimahammatov', photo: 'umid-tojimahammatov', role: t("Drone pilot") },
     { name: 'Elyor Maksudov', photo: 'elyor-maksudov', role: t("Drone pilot") },
+    { name: 'Amir', photo: 'amir', role: t("Drone pilot") },
     { name: 'Stanislav Smirnov', photo: 'stanislav-smirnov', role: t("Drone pilot") },
-    { name: 'Saidalo Saidbaxramov', photo: 'saidalo-saidbaxramov', role: t("Drone pilot") },
     { name: 'Jasurbek Matboboyev', photo: 'jasurbek-matboboyev', role: t("Drone pilot") },
+    { name: 'Saidalo Saidbaxramov', photo: 'saidalo-saidbaxramov', role: t("Drone pilot") },
   ];
   const achievements = [
     { place: t("1st place"), image: '/photos/first-place.jpg', position: '30% 40%', text: t("Drone soccer competition of the Shanghai Cooperation Organisation member states, Tashkent, 30 April 2026") + ". " + t("10 countries, 2nd place: China") },
@@ -89,9 +92,9 @@ export default async function AboutTeam() {
       </section>
 
       {/* Section 3: Team Mission */}
-      <PhotoSplit title={t("Our Team Mission")} image="/photos/jeonju-airport.jpg" position="40% 60%">
+      <PhotoSplit title={t("Our Team Mission")} image="/photos/jeonju-team-balls.jpg" position="88% 40%">
         <p className="text-xl md:text-2xl leading-relaxed mb-6">
-          {t("The team was founded in 2024 by Umid Atoyev. In 2025 we represented Uzbekistan at the FIDA World Cup and at the FAI World Drone Soccer Championship.")}
+          {t("The team was founded in 2025 by Umid Atoyev and Kamron Ilyosov. The same year we represented Uzbekistan at the FIDA World Cup and at the FAI World Drone Soccer Championship.")}
         </p>
         <p className="text-lg text-blue-100 leading-relaxed mb-6">
           {t("We have taught more than 2,000 students and about 60 military teachers and specialists.")}
@@ -100,6 +103,24 @@ export default async function AboutTeam() {
           {t("We believe in pushing the boundaries of what's possible in drone sports, constantly improving our skills, and sharing our knowledge with aspiring pilots around the world. Together, we're not just a team - we're a family united by our passion for drone soccer.")}
         </p>
       </PhotoSplit>
+
+      {/* The team at the FIDA World Cup */}
+      <section className="pt-20 lg:pt-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHead title={t("Our Team in Jeonju")} text={t("FIDA World Cup, South Korea, September 2025")} />
+
+          <div className="grid gap-4 lg:grid-cols-12 lg:grid-rows-2 lg:h-[46rem]">
+            <ClickVideo
+              src="/photos/jeonju-build-clip.mp4"
+              poster="/photos/jeonju-build-clip.jpg"
+              title={t("The team prepares the drones before a match")}
+              className="aspect-[9/16] lg:aspect-auto rounded-lg lg:col-span-4 lg:row-span-2"
+            />
+            <img src="/photos/jeonju-team-flags.jpg" alt={t("Our team and the team of China in Jeonju")} width={1280} height={960} loading="lazy" className="w-full h-full min-h-0 object-cover object-[50%_48%] rounded-lg lg:col-span-8" />
+            <img src="/photos/jeonju-airport.jpg" alt={t("Our team at the airport")} loading="lazy" className="w-full h-full min-h-0 object-cover object-[50%_62%] rounded-lg lg:col-span-8" />
+          </div>
+        </div>
+      </section>
 
       {/* Achievements Section */}
       <section className="py-20 lg:py-24 bg-white">

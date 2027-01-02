@@ -238,6 +238,58 @@ test("news cards on the home page have pictures", async () => {
   }
 });
 
+test("Kamron's video is the first thing in Team News on the home page and on the news page", async () => {
+  for (const lang of ["en", "uz", "ru"])
+    for (const page of ["/", "/news"]) {
+      const content = await html(page, lang);
+      const video = content.indexOf('data-video="/news-images/2027-01-kamron.mp4"');
+      assert.ok(video > 0, `${page} ${lang}`);
+      const other = content.search(/src="\/news-images\/2026-(12-turin|09-ict-week)\.jpg"/);
+      assert.ok(video < other, `${page} ${lang}: the video must come first`);
+    }
+  const res = await fetch(`${URL_}/news-images/2027-01-kamron.mp4`, { headers: { range: "bytes=0-99" } });
+  assert.equal(res.status, 206);
+  assert.match(res.headers.get("content-type"), /video\/mp4/);
+});
+
+test("the home page opens with the team in Jeonju, and the team card shows Kamron with the flag", async () => {
+  const home = await html("/");
+  const slides = [...home.matchAll(/background-image:url\(([^)]+)\)/g)].map((m) => m[1].replace(/&quot;|["']/g, ""));
+  assert.equal(slides[0], "/hero/hero-jeonju.jpg");
+  const card = home.match(/<a[^>]*href="\/about-team"[^>]*>\s*<img[^>]*>/)?.[0] ?? "";
+  assert.match(card, /src="\/photos\/jeonju-kamron-flag\.jpg"/);
+  for (const src of ["/hero/hero-jeonju.jpg", "/photos/jeonju-kamron-flag.jpg"]) {
+    const res = await fetch(URL_ + src);
+    assert.equal(res.status, 200, src);
+    assert.ok((await res.arrayBuffer()).byteLength < 700 * 1024, `${src} is too heavy`);
+  }
+});
+
+test("the photo of the team with the drones stands next to the founders' names", async () => {
+  const team = await html("/about-team");
+  const photo = team.indexOf('src="/photos/jeonju-team-balls.jpg"');
+  const names = team.indexOf("founded in 2025 by Umid Atoyev and Kamron Ilyosov");
+  assert.ok(photo > 0 && names > photo, `${photo} ${names}`);
+  assert.doesNotMatch(team.slice(photo, names), /<\/section>/);
+  assert.equal(team.split('src="/photos/jeonju-team-balls.jpg"').length, 2, "the same photo must not repeat on the page");
+});
+
+test("the news about Jeonju shows the team with Kamron", async () => {
+  const news = await (await fetch(`${URL_}/api/news`)).json();
+  assert.equal(news.find((n) => n.id === "fida-2025").image, "/photos/jeonju-team-flags.jpg");
+});
+
+test("a video survives an edit in the admin panel, and only the site's own videos are taken", async () => {
+  const own = "/news-images/2027-01-kamron.mp4";
+  const created = await (await admin("/api/news", json("POST", item({ video: own })))).json();
+  assert.equal(created.video, own);
+  const edited = await (await admin("/api/news", json("PUT", { ...created, title: { en: "Edited" } }))).json();
+  assert.equal(edited.video, own);
+  for (const video of ["https://example.com/a.mp4", "//example.com/a.mp4", "javascript:alert(1)", "/a.exe"])
+    assert.equal((await admin("/api/news", json("POST", item({ video })))).status, 400, video);
+  assert.equal((await admin(`/api/news?id=${created.id}`, { method: "DELETE" })).status, 200);
+});
+
 test("the team page shows the team photo, not a placeholder", async () => {
   for (const lang of ["en", "uz", "ru"]) {
     const page = await html("/about-team", lang);
@@ -272,7 +324,7 @@ test("the numbers on the home page tell the team's path in order", async () => {
   const content = visible(await html("/"));
   const start = content.indexOf("Drone Soccer by the Numbers");
   assert.ok(start > 0);
-  const places = ["2024", "TOP-8", "1st place", "30+"].map((s) => content.indexOf(s, start));
+  const places = ["2025", "TOP-8", "1st place", "30+"].map((s) => content.indexOf(s, start));
   assert.ok(places.every((p) => p > start), places.join());
   assert.deepEqual(places, [...places].sort((a, b) => a - b));
 });

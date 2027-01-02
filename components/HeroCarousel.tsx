@@ -6,19 +6,21 @@ import { useT } from '@/components/I18n';
 
 // Массив фоновых изображений из папки /hero
 const heroImages = [
-  '/hero/hero-1.jpg',
-  '/hero/hero-2.jpg',
-  '/hero/hero-3.jpg',
-  '/hero/hero-4.jpg',
-  '/hero/hero-5.jpg',
-  '/hero/hero-6.jpg',
+  // Kamron stands on the right: on a phone the right part of the photo is shown
+  { src: '/hero/hero-jeonju.jpg', position: '92% 0%' },
+  { src: '/hero/hero-1.jpg' },
+  { src: '/hero/hero-2.jpg' },
+  { src: '/hero/hero-3.jpg' },
+  { src: '/hero/hero-4.jpg' },
+  { src: '/hero/hero-5.jpg' },
+  { src: '/hero/hero-6.jpg' },
 ];
 
 export default function HeroCarousel() {
   const t = useT();
   return (
     <section className="relative overflow-hidden h-screen flex items-center">
-      {/* Фоновый слайдер с 6 фотографиями */}
+      {/* Фоновый слайдер с фотографиями */}
       <HeroBackgroundSlider images={heroImages} interval={10000} />
 
       {/* Контент поверх фона - выровнен слева */}

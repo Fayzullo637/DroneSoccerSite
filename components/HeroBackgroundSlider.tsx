@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface HeroBackgroundSliderProps {
-  images: string[];      // Массив путей к изображениям
+  images: { src: string; position?: string }[]; // Фото и какая их часть видна (background-position)
   interval?: number;     // Интервал смены в миллисекундах (по умолчанию 15000ms)
 }
 
@@ -46,7 +46,8 @@ export default function HeroBackgroundSlider({
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{
-              backgroundImage: `url(${images[currentIndex]})`,
+              backgroundImage: `url(${images[currentIndex].src})`,
+              backgroundPosition: images[currentIndex].position,
             }}
           />
 

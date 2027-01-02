@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import ClickVideo from '@/components/ClickVideo';
 import { PageHero } from '@/components/PageBlocks';
 import { getI18n, getT } from '@/lib/i18n-server';
 import { getNews, inLanguage, linkKind, newsDate } from '@/lib/news';
@@ -31,7 +32,9 @@ export default async function NewsPage() {
               <div className="space-y-6">
                 {news.filter((item) => item.date.startsWith(year)).map((item) => (
                   <article key={item.id} className="bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden md:flex">
-                    {item.image && (
+                    {item.image && item.video ? (
+                      <ClickVideo src={item.video} poster={item.image} title={inLanguage(item.title, locale)} className="w-full md:w-72 aspect-[9/16] flex-shrink-0" />
+                    ) : item.image && (
                       <img src={item.image} alt={inLanguage(item.title, locale)} loading="lazy" className="w-full md:w-72 aspect-video md:aspect-auto object-cover flex-shrink-0" />
                     )}
                     <div className="p-6">
